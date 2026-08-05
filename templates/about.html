@@ -1,0 +1,451 @@
+{% extends 'base.html' %}
+{% block title %}About - APSTIN{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5 py-4 fade-in">
+    <!-- ========================================== -->
+    <!-- HERO SECTION -->
+    <!-- ========================================== -->
+    <section class="py-5 text-center">
+        <div class="container max-w-4xl">
+            <span class="section-tag px-3 py-2 mb-3">
+                <i class="bi bi-cpu-fill me-1"></i> AI POWERED MATHEMATICS PLATFORM
+            </span>
+
+            <h1 class="display-3 fw-extrabold mb-3 slide-up" style="letter-spacing: -0.02em;">
+                About <span class="text-gradient">APSTIN</span>
+            </h1>
+
+            <p class="fs-4 text-primary fw-semibold mb-4 font-monospace">
+                Arithmetic Problem-Solving Tool for Intelligent Numbers
+            </p>
+
+            <p class="fs-5 text-muted max-w-2xl mx-auto mb-5 slide-up" style="animation-delay: 0.1s; line-height: 1.7;">
+                APSTIN is an intelligent mathematics solving platform that provides accurate answers, detailed
+                step-by-step explanations, and graphical visualization to help students truly understand mathematics
+                instead of simply memorizing formulas.
+            </p>
+
+            <div class="d-flex flex-wrap justify-content-center gap-3 slide-up" style="animation-delay: 0.2s;">
+                <a href="{{ url_for('main.dashboard') }}"
+                    class="btn btn-primary btn-lg px-4 py-3 rounded-pill fw-bold shadow hover-lift">
+                    <i class="bi bi-play-fill me-1"></i> Start Solving
+                </a>
+                <a href="#about-story" class="btn btn-outline-primary btn-lg px-4 py-3 rounded-pill fw-bold hover-lift">
+                    <i class="bi bi-info-circle me-1"></i> Learn More
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- ABOUT APSTIN / OUR STORY -->
+    <!-- ========================================== -->
+    <section id="about-story" class="py-5">
+        <div class="container max-w-5xl">
+            <div class="glass-card p-4 p-md-5 rounded-4 shadow-sm slide-up">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-7 col-md-12">
+                        <span class="section-tag mb-2">OUR STORY</span>
+                        <h2 class="display-5 fw-bold mb-4">What is APSTIN?</h2>
+
+                        <p class="fs-5 text-muted leading-relaxed mb-3">
+                            APSTIN is an AI-powered mathematics solving platform created for students, teachers, and
+                            mathematics enthusiasts.
+                        </p>
+                        <p class="text-muted leading-relaxed mb-3">
+                            The platform solves mathematical problems while explaining every transformation in detail so
+                            users understand the logic behind the solution instead of only viewing the final answer.
+                        </p>
+                        <p class="text-muted leading-relaxed mb-0">
+                            APSTIN combines symbolic mathematics, numerical computation, graph visualization, and
+                            educational explanations into one modern learning platform.
+                        </p>
+                    </div>
+                    <div class="col-lg-5 col-md-12 text-center">
+                        <div class="p-3 d-inline-block rounded-4" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);">
+                            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="APSTIN Logo" class="img-fluid rounded-3 hover-lift" style="max-height: 250px; width: auto; object-fit: contain;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- MISSION -->
+    <!-- ========================================== -->
+    <section class="py-4">
+        <div class="container max-w-4xl">
+            <div class="glass-card p-4 p-md-5 rounded-4 shadow-sm border border-primary border-opacity-25"
+                style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.05), rgba(124, 58, 237, 0.05));">
+                <div class="d-flex align-items-start gap-4">
+                    <div class="fs-1 text-primary"><i class="bi bi-bullseye"></i></div>
+                    <div>
+                        <h3 class="fw-bold mb-2">Our Mission</h3>
+                        <p class="fs-5 text-muted mb-0 leading-relaxed">
+                            We believe mathematics should be understood, not memorized. APSTIN focuses on educational,
+                            visual, and interactive solutions that help users build strong mathematical thinking and
+                            problem-solving skills.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- STATISTICS IN NUMBERS -->
+    <!-- ========================================== -->
+    <section class="py-5">
+        <div class="container text-center">
+            <div class="mb-5">
+                <span class="section-tag mb-2">APSTIN IN NUMBERS</span>
+                <h2 class="display-5 fw-bold mb-3">Helping Mathematics Become Easier</h2>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="glass-card p-4 h-100 hover-lift text-center">
+                        <div class="stat-number">15+</div>
+                        <p class="text-muted small text-uppercase tracking-wider fw-semibold mb-0">Mathematical
+                            Categories</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="glass-card p-4 h-100 hover-lift text-center">
+                        <div class="stat-number">100%</div>
+                        <p class="text-muted small text-uppercase tracking-wider fw-semibold mb-0">Step-by-Step
+                            Solutions</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="glass-card p-4 h-100 hover-lift text-center">
+                        <div class="stat-number">Graphs</div>
+                        <p class="text-muted small text-uppercase tracking-wider fw-semibold mb-0">Interactive
+                            Visualization</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="glass-card p-4 h-100 hover-lift text-center">
+                        <div class="stat-number">Fast</div>
+                        <p class="text-muted small text-uppercase tracking-wider fw-semibold mb-0">Intelligent
+                            Calculations</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- FEATURES OVERVIEW -->
+    <!-- ========================================== -->
+    <section class="py-5">
+        <div class="container text-center">
+            <div class="mb-5">
+                <span class="section-tag mb-2">FEATURES</span>
+                <h2 class="display-5 fw-bold mb-3">Everything You Need To Learn Mathematics</h2>
+                <p class="text-muted max-w-2xl mx-auto fs-6">Powerful mathematical tools combined with educational
+                    explanations.</p>
+            </div>
+
+            <div class="row g-4 text-start">
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-primary fs-2 mb-3"><i class="bi bi-book-half"></i></div>
+                        <h4 class="fw-bold mb-2">Step-by-Step Solutions</h4>
+                        <p class="text-muted small mb-0">Every mathematical problem is solved with detailed,
+                            easy-to-understand explanations instead of showing only the final answer.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-primary fs-2 mb-3"><i class="bi bi-graph-up"></i></div>
+                        <h4 class="fw-bold mb-2">Graph Visualization</h4>
+                        <p class="text-muted small mb-0">Automatically generate accurate mathematical graphs to
+                            understand functions, equations, curves, and coordinate relationships.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-primary fs-2 mb-3"><svg xmlns="http://www.w3.org/2000/svg" width="1em"
+                                height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                                stroke-linecap="round" stroke-linejoin="round" class="align-middle">
+                                <path d="M3 12h3l3 9 5-17h7" />
+                            </svg></div>
+                        <h4 class="fw-bold mb-2">Multiple Math Categories</h4>
+                        <p class="text-muted small mb-0">Supports Arithmetic, Algebra, Geometry, Trigonometry, Calculus,
+                            Statistics, Probability, Matrices, and much more.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-primary fs-2 mb-3"><i class="bi bi-clock-history"></i></div>
+                        <h4 class="fw-bold mb-2">Solution History</h4>
+                        <p class="text-muted small mb-0">Automatically stores solved problems, allowing users to review
+                            previous work whenever needed.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-primary fs-2 mb-3"><i class="bi bi-lightning-fill"></i></div>
+                        <h4 class="fw-bold mb-2">Fast Processing</h4>
+                        <p class="text-muted small mb-0">Uses powerful symbolic mathematics and scientific computing
+                            libraries for fast and accurate calculations.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-primary fs-2 mb-3"><i class="bi bi-mortarboard-fill"></i></div>
+                        <h4 class="fw-bold mb-2">Learn Mathematics</h4>
+                        <p class="text-muted small mb-0">APSTIN is designed as a learning assistant, helping users
+                            understand mathematical concepts instead of memorizing formulas.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- HOW APSTIN WORKS -->
+    <!-- ========================================== -->
+    <section class="py-5">
+        <div class="container text-center">
+            <div class="mb-5">
+                <span class="section-tag mb-2">HOW IT WORKS</span>
+                <h2 class="display-5 fw-bold mb-3">From Problem To Solution</h2>
+                <p class="text-muted max-w-2xl mx-auto fs-6">APSTIN solves every mathematical problem through a
+                    structured intelligent workflow.</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="glass-card p-3 h-100 hover-lift text-center">
+                        <div class="workflow-step-number">1</div>
+                        <h6 class="fw-bold mb-1">Enter Problem</h6>
+                        <p class="text-muted small mb-0">Type expression or equation.</p>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="glass-card p-3 h-100 hover-lift text-center">
+                        <div class="workflow-step-number">2</div>
+                        <h6 class="fw-bold mb-1">Detect Category</h6>
+                        <p class="text-muted small mb-0">Identifies topic automatically.</p>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="glass-card p-3 h-100 hover-lift text-center">
+                        <div class="workflow-step-number">3</div>
+                        <h6 class="fw-bold mb-1">Solve</h6>
+                        <p class="text-muted small mb-0">Symbolic calculation engine.</p>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="glass-card p-3 h-100 hover-lift text-center">
+                        <div class="workflow-step-number">4</div>
+                        <h6 class="fw-bold mb-1">Explain</h6>
+                        <p class="text-muted small mb-0">Step-by-step transformation.</p>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="glass-card p-3 h-100 hover-lift text-center">
+                        <div class="workflow-step-number">5</div>
+                        <h6 class="fw-bold mb-1">Visualize</h6>
+                        <p class="text-muted small mb-0">Generate interactive plots.</p>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="glass-card p-3 h-100 hover-lift text-center">
+                        <div class="workflow-step-number">6</div>
+                        <h6 class="fw-bold mb-1">Save</h6>
+                        <p class="text-muted small mb-0">Stored in history log.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PROJECT DEVELOPMENT TEAM -->
+    <!-- ========================================== -->
+    <section class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="section-tag mb-2">OUR TEAM</span>
+                <h2 class="display-5 fw-bold mb-3">Project Development Team</h2>
+                <p class="text-muted max-w-2xl mx-auto fs-6">The passionate team behind APSTIN.</p>
+            </div>
+
+            <div class="row justify-content-center g-4">
+                <!-- Member 1 -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="avatar-card hover-lift h-100">
+                        <div class="avatar-circle">SS</div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Sheikh Salman</h5>
+                            <div class="text-muted small font-monospace mb-2">246490316195</div>
+                            <span
+                                class="badge bg-primary bg-opacity-10 text-primary border border-primary px-2 py-1 rounded-pill mb-2">Founder</span>
+                            <p class="text-muted small mb-0">Project conceptualization and development leadership.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Member 2 -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="avatar-card hover-lift h-100">
+                        <div class="avatar-circle">SJ</div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Sondha Jaydev</h5>
+                            <div class="text-muted small font-monospace mb-2">246490316209</div>
+                            <span
+                                class="badge bg-primary bg-opacity-10 text-primary border border-primary px-2 py-1 rounded-pill mb-2">Lead
+                                Engine & Backend</span>
+                            <p class="text-muted small mb-0">Backend architecture, SymPy solving engine, and database
+                                logic.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Member 3 -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="avatar-card hover-lift h-100">
+                        <div class="avatar-circle">VM</div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Vasaya Mahammadtaki</h5>
+                            <div class="text-muted small font-monospace mb-2">246490316231</div>
+                            <span
+                                class="badge bg-primary bg-opacity-10 text-primary border border-primary px-2 py-1 rounded-pill mb-2">Project
+                                Developer</span>
+                            <p class="text-muted small mb-0">Frontend layout, user experience, and interactive workspace
+                                UI.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Member 4 -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="avatar-card hover-lift h-100">
+                        <div class="avatar-circle">DN</div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Dave Neel</h5>
+                            <div class="text-muted small font-monospace mb-2">246490316051</div>
+                            <span
+                                class="badge bg-primary bg-opacity-10 text-primary border border-primary px-2 py-1 rounded-pill mb-2">Project
+                                Developer</span>
+                            <p class="text-muted small mb-0">Mathematical validation, formulas, and step-by-step
+                                algorithms.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Member 5 -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="avatar-card hover-lift h-100">
+                        <div class="avatar-circle">TD</div>
+                        <div>
+                            <h5 class="fw-bold mb-1">Trivedi Darsh</h5>
+                            <div class="text-muted small font-monospace mb-2">246490316214</div>
+                            <span
+                                class="badge bg-primary bg-opacity-10 text-primary border border-primary px-2 py-1 rounded-pill mb-2">QA
+                                & Testing</span>
+                            <p class="text-muted small mb-0">Quality assurance, bug verification, and cross-browser
+                                testing.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- WHY CHOOSE APSTIN -->
+    <!-- ========================================== -->
+    <section class="py-5">
+        <div class="container text-center">
+            <div class="mb-5">
+                <span class="section-tag mb-2">WHY APSTIN</span>
+                <h2 class="display-5 fw-bold mb-3">Why Students Choose APSTIN</h2>
+            </div>
+
+            <div class="row g-4 text-start">
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-success fs-3 mb-2"><i class="bi bi-check-circle-fill"></i></div>
+                        <h5 class="fw-bold mb-2">Accurate Solutions</h5>
+                        <p class="text-muted small mb-0">Powered by scientific mathematics libraries for reliable
+                            results.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-primary fs-3 mb-2"><i class="bi bi-journal-bookmark-fill"></i></div>
+                        <h5 class="fw-bold mb-2">Easy Explanations</h5>
+                        <p class="text-muted small mb-0">Learn every mathematical step with beginner-friendly
+                            explanations.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-info fs-3 mb-2"><i class="bi bi-bar-chart-line-fill"></i></div>
+                        <h5 class="fw-bold mb-2">Visual Learning</h5>
+                        <p class="text-muted small mb-0">Understand equations better through interactive graphs.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-warning fs-3 mb-2"><i class="bi bi-lightning-charge-fill"></i></div>
+                        <h5 class="fw-bold mb-2">Fast Processing</h5>
+                        <p class="text-muted small mb-0">Optimized mathematical engine provides quick results.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-accent fs-3 mb-2"><i class="bi bi-award-fill"></i></div>
+                        <h5 class="fw-bold mb-2">Learning Focused</h5>
+                        <p class="text-muted small mb-0">Designed to teach concepts, not simply display answers.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-primary fs-3 mb-2"><i class="bi bi-phone-fill"></i></div>
+                        <h5 class="fw-bold mb-2">Modern Platform</h5>
+                        <p class="text-muted small mb-0">Responsive, beautiful, and easy to use on every device.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- QUOTE & CTA BANNER -->
+    <!-- ========================================== -->
+    <section class="my-5">
+        <div class="container max-w-4xl text-center">
+            <div class="glass-card p-5 rounded-4 shadow-lg border-0 text-center">
+                <blockquote class="blockquote fs-4 fw-normal text-muted mb-4 font-monospace" style="line-height: 1.6;">
+                    "Mathematics is not about memorizing formulas. It is about understanding the logic behind every
+                    solution."
+                </blockquote>
+                <h3 class="fw-bold text-gradient mb-2">APSTIN</h3>
+                <p class="text-muted">Making Mathematics Simple, Visual, and Understandable.</p>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

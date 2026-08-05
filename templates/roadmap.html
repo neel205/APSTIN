@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Roadmap - APSTIN{% endblock %}
+
+{% block content %}
+<div class="container py-5 fade-in">
+    <div class="glass-card p-5">
+        <h2 class="fw-bold text-accent mb-4"><i class="bi bi-map-fill me-2"></i>Future Roadmap</h2>
+        <p class="text-muted mb-5">Here is what we have planned for the future of APSTIN.</p>
+        
+        <div class="row g-4">
+            <div class="col-md-6 slide-up">
+                <div class="glass-card-solid p-4 h-100 border-start border-warning border-4">
+                    <h5 class="fw-bold"><i class="bi bi-upc-scan me-2 text-warning"></i>OCR & Image Recognition</h5>
+                    <p class="text-muted small">Allow users to take a photo of their math homework, parse the equation using OCR, and instantly generate a solution.</p>
+                </div>
+            </div>
+            <div class="col-md-6 slide-up" style="animation-delay: 0.1s;">
+                <div class="glass-card-solid p-4 h-100 border-start border-primary border-4">
+                    <h5 class="fw-bold"><i class="bi bi-mic-fill me-2 text-primary"></i>Voice Input</h5>
+                    <p class="text-muted small">Integrate voice-to-text algorithms optimized for mathematical symbols and terminology.</p>
+                </div>
+            </div>
+            <div class="col-md-6 slide-up" style="animation-delay: 0.2s;">
+                <div class="glass-card-solid p-4 h-100 border-start border-success border-4">
+                    <h5 class="fw-bold"><i class="bi bi-cloud-check-fill me-2 text-success"></i>Cloud Sync & Accounts</h5>
+                    <p class="text-muted small">Add robust user authentication and cloud synchronization so histories persist across devices.</p>
+                </div>
+            </div>
+            <div class="col-md-6 slide-up" style="animation-delay: 0.3s;">
+                <div class="glass-card-solid p-4 h-100 border-start border-danger border-4">
+                    <h5 class="fw-bold"><i class="bi bi-translate me-2 text-danger"></i>Multi-language Support</h5>
+                    <p class="text-muted small">Translate step-by-step reasoning and AI explanations into multiple languages to support international students.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

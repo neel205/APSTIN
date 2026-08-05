@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Docs - APSTIN{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="glass-card p-5">
+        <h1 class="fw-bold text-primary mb-4">Documentation</h1>
+        <h4>Supported Categories</h4>
+        <ul>
+            <li><strong>Arithmetic:</strong> Basic evaluation (e.g. <code>2+5*3</code>)</li>
+            <li><strong>Algebra:</strong> Solving equations and simplification (e.g. <code>solve(x^2 - 4)</code>)</li>
+            <li><strong>Calculus:</strong> Integration, differentiation, limits (e.g. <code>integrate(sin(x))</code>)</li>
+            <li><strong>Matrices:</strong> Matrix operations (e.g. <code>Matrix([[1,2],[3,4]])</code>)</li>
+            <li><strong>Trigonometry:</strong> Trigonometric simplification</li>
+        </ul>
+        <h4 class="mt-4">How to Use</h4>
+        <p>Simply type your expression in the dashboard workspace and hit "Solve". APSTIN will automatically detect the category and provide step-by-step reasoning.</p>
+    </div>
+</div>
+{% endblock %}

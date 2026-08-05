@@ -1,0 +1,361 @@
+{% extends 'base.html' %}
+{% block title %}APSTIN AI - Solve Beyond Your Limits{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5 py-4 fade-in">
+    <!-- ===================================================== -->
+    <!-- HERO SECTION -->
+    <!-- ===================================================== -->
+    <section class="text-center py-5">
+        <div class="container max-w-4xl">
+
+
+            <!-- Main Title -->
+            <h1 class="display-3 fw-extrabold mb-4 slide-up" style="letter-spacing: -0.02em;">
+                Solve Beyond <span class="text-gradient">Your Limits</span>
+            </h1>
+
+            <!-- Subtitle -->
+            <p class="fs-5 text-muted max-w-2xl mx-auto mb-5 slide-up" style="animation-delay: 0.1s; line-height: 1.7;">
+                World-class symbolic engine, expert step-by-step solutions, and graph visualizers that push your
+                mathematical comprehension further. Start your transformation today.
+            </p>
+
+            <!-- CTA Buttons -->
+            <div class="d-flex flex-wrap align-items-center justify-content-center gap-3 mb-5 slide-up"
+                style="animation-delay: 0.2s;">
+                <a href="#solver" class="btn btn-primary btn-ripple shadow-sm fw-bold px-4 py-3">
+                    <i class="bi bi-stars me-1"></i> Analyze & Solve
+                </a>
+                <a href="{{ url_for('main.dashboard') }}"
+                    class="btn btn-outline-primary btn-lg px-4 py-3 rounded-pill fw-bold hover-lift">
+                    <i class="bi bi-layers me-2"></i> Explore Workspace
+                </a>
+            </div>
+
+            <!-- Horizontal Stat Bar -->
+            <div class="glass-card p-4 rounded-4 shadow-sm mb-5 slide-up" style="animation-delay: 0.3s;">
+                <div class="row g-4 text-center">
+                    <div class="col-6 col-md-3">
+                        <div class="stat-number">5,000+</div>
+                        <span class="small text-muted text-uppercase tracking-wider fw-semibold">Problems Solved</span>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-number">50+</div>
+                        <span class="small text-muted text-uppercase tracking-wider fw-semibold">Math Categories</span>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-number">15+</div>
+                        <span class="small text-muted text-uppercase tracking-wider fw-semibold">Expert Solvers</span>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="stat-number">24/7</div>
+                        <span class="small text-muted text-uppercase tracking-wider fw-semibold">Instant Access</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- INTERACTIVE SOLVER WIDGET -->
+    <!-- ===================================================== -->
+    <section id="solver" class="py-5">
+        <div class="container max-w-4xl">
+            <div class="glass-card p-4 p-md-5 rounded-4 shadow-lg slide-up">
+                <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-2">
+                    <h3 class="fw-bold mb-0">
+                        <i class="bi bi-terminal-fill text-primary me-2"></i> Instant Math Solver
+                    </h3>
+                    <span
+                        class="badge bg-primary bg-opacity-10 text-primary border border-primary px-3 py-1 rounded-pill fs-8">
+                        <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Live Auto-Detector
+                    </span>
+                </div>
+
+                <!-- Formula Chips -->
+                <div class="mb-4">
+                    <span class="small text-muted d-block mb-2 font-monospace">CLICK EXAMPLE FORMULA TO
+                        AUTO-FILL:</span>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="formula-chip"
+                            data-expression="solve(x^2+5x+6=0)">solve(x²+5x+6=0)</button>
+                        <button type="button" class="formula-chip"
+                            data-expression="integrate(x^2)">integrate(x²)</button>
+                        <button type="button" class="formula-chip"
+                            data-expression="diff(sin(x)*cos(x))">diff(sin(x)*cos(x))</button>
+                        <button type="button" class="formula-chip"
+                            data-expression="Matrix([[1,2],[3,4]])">Matrix([[1,2],[3,4]])</button>
+                        <button type="button" class="formula-chip" data-expression="factor(x^2-9)">factor(x²-9)</button>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <form action="{{ url_for('main.dashboard') }}" method="GET">
+                    <input type="hidden" name="save_history" value="1">
+                    <div class="mb-3 position-relative">
+                        <textarea id="hero-expression" class="form-control font-monospace fs-5" name="q" rows="3"
+                            placeholder="Enter any equation or expression e.g. solve(x^2+5x+6=0), integrate(x^2)"
+                            required></textarea>
+                    </div>
+
+                    {% include 'components/math_keyboard.html' %}
+
+                    <button type="submit" class="btn btn-primary w-100 btn-ripple shadow-sm fw-bold py-3 mt-3"
+                        id="hero-solve-btn">
+                        <i class="bi bi-stars me-1"></i> Analyze & Solve
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- FEATURE MODULES SECTION -->
+    <!-- ===================================================== -->
+    <section id="features" class="py-5">
+        <div class="container text-center">
+            <div class="mb-5">
+                <span class="section-tag mb-2">MODULES</span>
+                <h2 class="display-5 fw-bold mb-3">Solvers for Every Goal</h2>
+                <p class="text-muted max-w-2xl mx-auto fs-6">Whether you want to solve linear algebra, evaluate calculus
+                    integrals, or generate function graphs, APSTIN has a module designed for you.</p>
+            </div>
+
+            <div class="row g-4 text-start">
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-primary fs-2 mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                stroke-linejoin="round" class="align-middle">
+                                <path d="M3 12h3l3 9 5-17h7" />
+                            </svg>
+                        </div>
+                        <h4 class="fw-bold mb-2">Algebra Engine</h4>
+                        <p class="text-muted small mb-0">Solve linear, quadratic, cubic, and system equations with
+                            complete factoring and root explanations.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-primary fs-2 mb-3">
+                            <i class="bi bi-infinity"></i>
+                        </div>
+                        <h4 class="fw-bold mb-2">Calculus Solver</h4>
+                        <p class="text-muted small mb-0">Evaluate definite & indefinite integrals, derivatives, limits,
+                            and differential transformations effortlessly.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-primary fs-2 mb-3">
+                            <i class="bi bi-graph-up-arrow"></i>
+                        </div>
+                        <h4 class="fw-bold mb-2">Auto Graphing</h4>
+                        <p class="text-muted small mb-0">Visualize 2D curves, trigonometric waves, and polynomial
+                            functions automatically with Plotly graphics.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-primary fs-2 mb-3">
+                            <i class="bi bi-grid-3x3"></i>
+                        </div>
+                        <h4 class="fw-bold mb-2">Matrix Computations</h4>
+                        <p class="text-muted small mb-0">Calculate determinants, inverse matrices, products, Gaussian
+                            elimination, and transposition.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-primary fs-2 mb-3">
+                            <i class="bi bi-pie-chart-fill"></i>
+                        </div>
+                        <h4 class="fw-bold mb-2">Statistics & Probability</h4>
+                        <p class="text-muted small mb-0">Compute mean, median, variance, standard deviation,
+                            permutations, combinations, and distributions.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-primary fs-2 mb-3">
+                            <i class="bi bi-cpu-fill"></i>
+                        </div>
+                        <h4 class="fw-bold mb-2">AI Math Insights</h4>
+                        <p class="text-muted small mb-0">Step-by-step formula derivations, concept applications, and
+                            mathematical properties for deep learning.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- WHY CHOOSE APSTIN -->
+    <!-- ===================================================== -->
+    <section class="py-5">
+        <div class="container text-center">
+            <div class="mb-5">
+                <span class="section-tag mb-2">WHY APSTIN</span>
+                <h2 class="display-5 fw-bold mb-3">Why Students Choose APSTIN</h2>
+            </div>
+
+            <div class="row g-4 text-start">
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-success fs-3 mb-2"><i class="bi bi-check-circle-fill"></i></div>
+                        <h5 class="fw-bold mb-2">Accurate Solutions</h5>
+                        <p class="text-muted small mb-0">Powered by scientific mathematics libraries for reliable and
+                            exact results.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-primary fs-3 mb-2"><i class="bi bi-journal-bookmark-fill"></i></div>
+                        <h5 class="fw-bold mb-2">Easy Explanations</h5>
+                        <p class="text-muted small mb-0">Learn every mathematical step with beginner-friendly
+                            explanations.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-info fs-3 mb-2"><i class="bi bi-bar-chart-line-fill"></i></div>
+                        <h5 class="fw-bold mb-2">Visual Learning</h5>
+                        <p class="text-muted small mb-0">Understand equations better through clear interactive graphs.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-warning fs-3 mb-2"><i class="bi bi-lightning-charge-fill"></i></div>
+                        <h5 class="fw-bold mb-2">Fast Processing</h5>
+                        <p class="text-muted small mb-0">Optimized mathematical engine provides instant results.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-accent fs-3 mb-2"><i class="bi bi-award-fill"></i></div>
+                        <h5 class="fw-bold mb-2">Learning Focused</h5>
+                        <p class="text-muted small mb-0">Designed to teach concepts, not simply display final answers.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="glass-card p-4 h-100 hover-lift">
+                        <div class="text-primary fs-3 mb-2"><i class="bi bi-phone-fill"></i></div>
+                        <h5 class="fw-bold mb-2">Modern Platform</h5>
+                        <p class="text-muted small mb-0">Responsive, beautiful, and easy to use on every desktop,
+                            tablet, and mobile device.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- FAQ SECTION -->
+    <!-- ===================================================== -->
+    <section class="py-5">
+        <div class="container max-w-3xl text-center">
+            <div class="mb-5">
+                <span class="section-tag mb-2">FAQ</span>
+                <h2 class="display-5 fw-bold mb-3">Frequently Asked Questions</h2>
+                <p class="text-muted">Find answers to common questions about APSTIN solver capabilities.</p>
+            </div>
+
+            <div class="accordion text-start" id="faqAccordion">
+                <div class="accordion-item mb-3">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#faq1">
+                            What mathematical categories are supported?
+                        </button>
+                    </h2>
+                    <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            APSTIN supports Arithmetic, Algebra (linear & quadratic), Calculus (derivatives, integrals,
+                            limits), Trigonometry, Matrices, Statistics, Geometry, Unit Conversions, and Number Theory.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item mb-3">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#faq2">
+                            How are intermediate step-by-step solutions generated?
+                        </button>
+                    </h2>
+                    <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            APSTIN uses a symbolic execution engine paired with plain-language explanation rules to
+                            break down mathematical transformations into numbered educational steps.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item mb-3">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#faq3">
+                            Can I review my solution history?
+                        </button>
+                    </h2>
+                    <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            Yes! Every problem you solve is automatically saved to your local History log, complete with
+                            full step-by-step derivations and graph visualizations.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- CTA BANNER -->
+    <!-- ===================================================== -->
+    <section class="my-5">
+        <div class="container max-w-4xl text-center">
+            <div class="glass-card p-5 rounded-4 shadow-lg border border-primary border-opacity-25 position-relative overflow-hidden"
+                style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(124, 58, 237, 0.1));">
+                <h2 class="display-4 fw-extrabold mb-3">Your Transformation Starts Today</h2>
+                <p class="fs-5 text-muted max-w-2xl mx-auto mb-4">Start solving with APSTIN today. 100% free, instant
+                    access to all mathematical modules.</p>
+                <div class="d-flex justify-content-center">
+                    <a href="{{ url_for('main.dashboard') }}"
+                        class="btn btn-primary btn-lg px-5 py-3 rounded-pill fw-bold shadow hover-lift">
+                        Start Solving Free <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.formula-chip').forEach(chip => {
+            chip.addEventListener('click', (e) => {
+                const expr = e.target.getAttribute('data-expression');
+                const input = document.getElementById('hero-expression');
+                if (input && expr) {
+                    input.value = expr;
+                    input.focus();
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

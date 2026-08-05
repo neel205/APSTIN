@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+{% block title %}History & Analytics - APSTIN{% endblock %}
+
+{% block content %}
+<div class="container py-4 fade-in">
+    <!-- Statistics Dashboard -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold m-0"><i class="bi bi-bar-chart-fill text-primary me-2"></i> Analytics Dashboard</h3>
+    </div>
+    
+    <div class="row g-4 mb-5" id="stats-container">
+        <!-- Skeleton Stats -->
+        <div class="col-md-4"><div class="glass-card p-4 skeleton-box" style="height: 120px;"></div></div>
+        <div class="col-md-4"><div class="glass-card p-4 skeleton-box" style="height: 120px;"></div></div>
+        <div class="col-md-4"><div class="glass-card p-4 skeleton-box" style="height: 120px;"></div></div>
+    </div>
+
+    <!-- History Section -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <h3 class="fw-bold m-0"><i class="bi bi-clock-history text-primary me-2"></i> Solution History</h3>
+        
+        <div class="d-flex flex-wrap gap-2">
+            <div class="input-group" style="max-width: 250px;">
+                <span class="input-group-text bg-transparent border-end-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" id="searchInput" class="form-control border-start-0 ps-0" placeholder="Search problems...">
+            </div>
+            <select id="categoryFilter" class="form-select" style="max-width: 180px;">
+                <option value="all">All Categories</option>
+                <option value="Algebra">Algebra</option>
+                <option value="Arithmetic">Arithmetic</option>
+                <option value="Calculus">Calculus</option>
+                <option value="Matrices">Matrices</option>
+                <option value="Trigonometry">Trigonometry</option>
+                <option value="Geometry">Geometry</option>
+                <option value="Statistics">Statistics</option>
+                <option value="Number Theory">Number Theory</option>
+                <option value="Complex Numbers">Complex Numbers</option>
+                <option value="Boolean Algebra">Boolean Algebra</option>
+                <option value="Set Theory">Set Theory</option>
+                <option value="Sequences & Series">Sequences &amp; Series</option>
+                <option value="Coordinate Geometry">Coordinate Geometry</option>
+                <option value="Vector Mathematics">Vector Mathematics</option>
+                <option value="Financial Mathematics">Financial Mathematics</option>
+                <option value="Unit Conversions">Unit Conversions</option>
+            </select>
+            <button class="btn btn-outline-danger shadow-sm hover-lift" onclick="clearHistoryUI()" title="Clear All"><i class="bi bi-trash"></i></button>
+        </div>
+    </div>
+    
+    <div id="history-container">
+        <!-- Rendered via JS -->
+        <div class="text-center py-5 text-muted d-flex flex-column justify-content-center h-100 glass-card">
+            <div class="spinner-border text-primary mx-auto mb-3" role="status"></div>
+            <span class="small">Loading solution history...</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script>
+    let globalHistory = [];
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        loadStats();
+        loadHistory();
+        
+        const searchEl = document.getElementById('searchInput');
+        const filterEl = document.getElementById('categoryFilter');
+        
+        if (searchEl) searchEl.addEventListener('input', renderHistory);
+        if (filterEl) filterEl.addEventListener('change', renderHistory);
+    });
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    async function loadStats() {
+        try {
+            const res = await fetch('/api/stats');
+            if (!res.ok) throw new Error("Failed to fetch stats");
+            const data = await res.json();
+            if (data.success) {
+                const s = data.stats;
+                document.getElementById('stats-container').innerHTML = `
+                    <div class="col-md-4 slide-up" style="animation-delay: 0.1s">
+                        <div class="glass-card p-4 text-center h-100">
+                            <h6 class="text-muted text-uppercase fs-8 tracking-wider mb-2">Problems Solved</h6>
+                            <h2 class="fw-bold text-gradient m-0 counter" data-target="${s.total_solved || 0}">0</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-4 slide-up" style="animation-delay: 0.2s">
+                        <div class="glass-card p-4 text-center h-100">
+                            <h6 class="text-muted text-uppercase fs-8 tracking-wider mb-2">Top Category</h6>
+                            <h2 class="fw-bold text-primary m-0 fs-4 mt-2">${escapeHtml(s.most_used_solver || 'N/A')}</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-4 slide-up" style="animation-delay: 0.3s">
+                        <div class="glass-card p-4 text-center h-100">
+                            <h6 class="text-muted text-uppercase fs-8 tracking-wider mb-2">Saved Favorites</h6>
+                            <h2 class="fw-bold text-warning m-0 counter" data-target="${s.favorites || 0}">0</h2>
+                        </div>
+                    </div>
+                `;
+                animateCounters();
+            }
+        } catch(e) { 
+            console.error("Error loading stats:", e); 
+            document.getElementById('stats-container').innerHTML = `
+                <div class="col-12 text-center py-3 text-muted">
+                    <span class="small">Statistics currently unavailable.</span>
+                </div>
+            `;
+        }
+    }
+    
+    function animateCounters() {
+        document.querySelectorAll('.counter').forEach(counter => {
+            const target = +counter.getAttribute('data-target') || 0;
+            if (target === 0) {
+                counter.innerText = '0';
+                return;
+            }
+            const inc = Math.max(1, target / 30);
+            let count = 0;
+            const update = () => {
+                count += inc;
+                if (count < target) {
+                    counter.innerText = Math.ceil(count);
+                    requestAnimationFrame(update);
+                } else {
+                    counter.innerText = target;
+                }
+            };
+            update();
+        });
+    }
+
+    async function loadHistory() {
+        const container = document.getElementById('history-container');
+        try {
+            const res = await fetch('/api/history');
+            if (!res.ok) throw new Error("Failed to load history endpoint");
+            const data = await res.json();
+            globalHistory = data.history || [];
+            renderHistory();
+        } catch (e) {
+            console.error("Error loading history:", e);
+            container.innerHTML = `
+                <div class="text-center py-5 text-muted glass-card">
+                    <i class="bi bi-exclamation-triangle fs-1 text-warning mb-3"></i>
+                    <h5 class="fw-bold">Unable to load history.</h5>
+                    <p class="small text-muted mb-3">There was an issue connecting to the database.</p>
+                    <button class="btn btn-sm btn-outline-primary rounded-pill px-4" onclick="loadHistory()">Retry</button>
+                </div>
+            `;
+        }
+    }
+    
+    function getRelativeDateLabel(dateString) {
+        if (!dateString) return "Earlier";
+        const isoStr = String(dateString).replace(' ', 'T');
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return "Earlier";
+
+        const today = new Date();
+        const yesterday = new Date(today);
+        yesterday.setDate(yesterday.getDate() - 1);
+        
+        if (d.toDateString() === today.toDateString()) return "Today";
+        if (d.toDateString() === yesterday.toDateString()) return "Yesterday";
+        
+        const diffTime = Math.abs(today - d);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+        if (diffDays <= 7) return "Last Week";
+        
+        return "Earlier";
+    }
+
+    function renderHistory() {
+        const container = document.getElementById('history-container');
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+
+        const search = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        const filter = categoryFilter ? categoryFilter.value : 'all';
+        
+        let filtered = globalHistory.filter(item => {
+            const matchesSearch = (item.problem && item.problem.toLowerCase().includes(search)) || 
+                                  (item.answer && item.answer.toLowerCase().includes(search));
+            const matchesCat = filter === 'all' || item.category === filter;
+            return matchesSearch && matchesCat;
+        });
+        
+        if (filtered.length === 0) {
+            container.innerHTML = `
+                <div class="text-center py-5 text-muted d-flex flex-column justify-content-center h-100 fade-in glass-card">
+                    <i class="bi bi-inbox fs-1 mb-3 opacity-25"></i>
+                    <h5 class="fw-bold">No history records found.</h5>
+                    <p class="small text-muted">Try solving a mathematical expression on the Solution page.</p>
+                </div>
+            `;
+            return;
+        }
+        
+        // Group by Date
+        const grouped = {};
+        filtered.forEach(item => {
+            const label = getRelativeDateLabel(item.created_at);
+            if (!grouped[label]) grouped[label] = [];
+            grouped[label].push(item);
+        });
+        
+        let html = '';
+        const order = ["Today", "Yesterday", "Last Week", "Earlier"];
+        
+        order.forEach(label => {
+            if (grouped[label] && grouped[label].length > 0) {
+                html += `<h6 class="fw-bold text-muted text-uppercase tracking-wider fs-7 mt-4 mb-3 ps-2 border-start border-primary border-3">${label}</h6>`;
+                html += `<div class="d-flex flex-column gap-3">`;
+                
+                grouped[label].forEach((item, idx) => {
+                    let time = '';
+                    if (item.created_at) {
+                        try {
+                            const d = new Date(String(item.created_at).replace(' ', 'T'));
+                            if (!isNaN(d.getTime())) {
+                                time = d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                            }
+                        } catch(err){}
+                    }
+                    const starClass = item.is_favorite ? 'bi-star-fill text-warning' : 'bi-star text-muted';
+                    
+                    html += `
+                        <div class="glass-card p-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between slide-up" style="animation-delay: ${idx * 0.04}s">
+                            <div class="d-flex align-items-center gap-3 mb-3 mb-md-0 overflow-hidden me-md-3">
+                                <div class="bg-primary bg-opacity-10 text-primary rounded p-2 text-center flex-shrink-0" style="width: 45px; height: 45px; display:flex; align-items:center; justify-content:center;">
+                                    <i class="bi bi-calculator fs-5"></i>
+                                </div>
+                                <div class="overflow-hidden">
+                                    <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                                        <span class="badge bg-secondary bg-opacity-25 text-primary border px-2 fs-8">${escapeHtml(item.category || 'General')}</span>
+                                        ${time ? `<span class="text-muted small font-monospace"><i class="bi bi-clock me-1"></i>${time}</span>` : ''}
+                                    </div>
+                                    <div class="fw-bold font-monospace fs-5 text-primary text-truncate">${escapeHtml(item.problem)}</div>
+                                    ${item.answer ? `<div class="small text-muted font-monospace text-truncate">Result: \\[${item.answer}\\]</div>` : ''}
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                <button onclick="toggleFavoriteUI(${item.id})" class="btn btn-sm btn-light border-0 shadow-sm rounded-circle" style="width:35px; height:35px;" title="Favorite">
+                                    <i class="bi ${starClass}"></i>
+                                </button>
+                                <a href="/dashboard?q=${encodeURIComponent(item.problem)}" class="btn btn-sm btn-primary shadow-sm rounded-pill px-3">
+                                    Open <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+                                <button onclick="deleteHistoryUI(${item.id})" class="btn btn-sm btn-outline-danger shadow-sm rounded-circle" style="width:35px; height:35px;" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            }
+        });
+        
+        container.innerHTML = html;
+        if (window.MathJax && window.MathJax.typesetPromise) {
+            window.MathJax.typesetPromise().catch(err => console.warn("MathJax typeset info:", err));
+        }
+    }
+    
+    async function toggleFavoriteUI(id) {
+        try {
+            await toggleFavorite(id);
+            loadHistory(); 
+            loadStats();
+        } catch(e) { console.error(e); }
+    }
+
+    async function deleteHistoryUI(id) {
+        if(confirm("Delete this record?")) {
+            try {
+                await fetch(`/api/history/${id}`, { method: 'DELETE' });
+                if (typeof showToast === 'function') showToast("Success", "Record deleted.", "success");
+                loadHistory();
+                loadStats();
+            } catch(e) { console.error(e); }
+        }
+    }
+
+    async function clearHistoryUI() {
+        if(confirm("Are you sure you want to clear all history? This cannot be undone.")) {
+            try {
+                await fetch(`/api/history`, { method: 'DELETE' });
+                if (typeof showToast === 'function') showToast("Info", "History cleared.", "primary");
+                loadHistory();
+                loadStats();
+            } catch(e) { console.error(e); }
+        }
+    }
+</script>
+{% endblock %}
