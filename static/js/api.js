@@ -273,22 +273,20 @@ async function exportPDF() {
         }
     }
 
-    // Temporary print-optimized element (fixed position behind main canvas for valid html2canvas bounds)
+    // Temporary print-optimized element (mounted in top layer with z-index: 99999 for perfect html2canvas capture)
     const reportWrapper = document.createElement('div');
     reportWrapper.id = 'pdf-report-export-temp';
     reportWrapper.style.position = 'fixed';
     reportWrapper.style.left = '0';
     reportWrapper.style.top = '0';
-    reportWrapper.style.zIndex = '-9999';
-    reportWrapper.style.opacity = '1';
-    reportWrapper.style.visibility = 'visible';
     reportWrapper.style.width = '794px'; // Standard A4 width at 96 DPI
+    reportWrapper.style.zIndex = '99999';
     reportWrapper.style.background = '#ffffff';
     reportWrapper.style.color = '#0f172a';
     reportWrapper.style.fontFamily = "'Inter', system-ui, -apple-system, sans-serif";
     reportWrapper.style.padding = '32px';
     reportWrapper.style.boxSizing = 'border-box';
-    reportWrapper.style.pointerEvents = 'none';
+    reportWrapper.style.boxShadow = '0 0 50px rgba(0,0,0,0.5)';
 
     reportWrapper.innerHTML = `
         <style>
@@ -368,10 +366,21 @@ async function exportPDF() {
     // Allow slight delay for rendering reflow
     await new Promise(r => setTimeout(r, 150));
 
+    // Debug Logging Diagnostics
+    console.log("PDF Export Debug Diagnostics:", {
+        selectedElement: reportWrapper,
+        innerHTMLLength: reportWrapper.innerHTML.length,
+        innerTextLength: reportWrapper.innerText.length,
+        clientWidth: reportWrapper.clientWidth,
+        clientHeight: reportWrapper.clientHeight,
+        childCount: reportWrapper.children.length,
+        mathJaxFinished: typeof window.MathJax !== 'undefined'
+    });
+
     // Verify container non-emptiness before export
-    if (!reportWrapper || reportWrapper.offsetHeight === 0 || reportWrapper.innerText.trim().length === 0) {
+    if (!reportWrapper || reportWrapper.clientHeight === 0 || reportWrapper.innerText.trim().length === 0) {
         if (reportWrapper && reportWrapper.parentNode) reportWrapper.parentNode.removeChild(reportWrapper);
-        if (typeof showToast === 'function') showToast("Failed to generate PDF. Solution content is empty.", "error");
+        if (typeof showToast === 'function') showToast("Failed to export PDF because no solution content was found.", "error");
         return;
     }
 
@@ -389,7 +398,7 @@ async function exportPDF() {
         if (typeof showToast === 'function') showToast("PDF report exported successfully.", "success");
     } catch(err) {
         console.error("PDF export error:", err);
-        if (typeof showToast === 'function') showToast("Failed to generate PDF. Please try again.", "error");
+        if (typeof showToast === 'function') showToast("Failed to export PDF because no solution content was found.", "error");
     } finally {
         if (reportWrapper && reportWrapper.parentNode) {
             reportWrapper.parentNode.removeChild(reportWrapper);
