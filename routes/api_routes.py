@@ -87,3 +87,33 @@ def get_stats():
     from services.history_service import get_statistics
     stats = get_statistics()
     return jsonify({"success": True, "stats": stats})
+
+@api_bp.route('/export/pdf', methods=['POST'])
+@api_bp.route('/export/pdf/<int:record_id>', methods=['GET'])
+def export_pdf_endpoint(record_id=None):
+    data = {}
+    if request.method == 'POST':
+        data = request.json or {}
+    elif record_id:
+        from services.history_service import get_history_by_id
+        data = get_history_by_id(record_id) or {}
+
+    if not data.get('problem') and not data.get('answer'):
+        return jsonify({"error": "Failed to generate PDF. Solution content is empty."}), 400
+
+    try:
+        from services.pdf_service import generate_solution_pdf
+        pdf_bytes = generate_solution_pdf(data)
+
+        from flask import Response
+        return Response(
+            pdf_bytes,
+            mimetype='application/pdf',
+            headers={
+                'Content-Disposition': 'attachment; filename=APSTIN_Solution_Report.pdf',
+                'Content-Type': 'application/pdf'
+            }
+        )
+    except Exception as e:
+        print(f"Backend PDF export error: {e}")
+        return jsonify({"error": "Failed to generate PDF."}), 500

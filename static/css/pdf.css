@@ -1,0 +1,194 @@
+/* Print & WeasyPrint / xhtml2pdf PDF Stylesheet */
+@page {
+    size: a4 portrait;
+    margin: 1.5cm;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #0f172a;
+    background-color: #ffffff;
+    font-size: 11pt;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+}
+
+/* Header */
+.pdf-header {
+    border-bottom: 2.5px solid #2563eb;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+}
+
+.pdf-header table {
+    width: 100%;
+}
+
+.pdf-brand {
+    font-size: 22pt;
+    font-weight: 800;
+    color: #2563eb;
+    letter-spacing: -0.5px;
+}
+
+.pdf-subtitle {
+    font-size: 10pt;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.pdf-category-badge {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    font-size: 9pt;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 12px;
+    display: inline-block;
+}
+
+.pdf-timestamp {
+    font-size: 8.5pt;
+    color: #64748b;
+    font-family: monospace;
+    margin-top: 4px;
+}
+
+/* Problem Box */
+.pdf-problem-box {
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 20px;
+    page-break-inside: avoid;
+}
+
+.pdf-section-label {
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+
+.pdf-problem-title {
+    font-size: 16pt;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+/* Steps */
+.pdf-section-title {
+    font-size: 10pt;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+}
+
+.pdf-step-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    background-color: #ffffff;
+    page-break-inside: avoid;
+}
+
+.pdf-step-header {
+    font-size: 11pt;
+    font-weight: 700;
+    color: #2563eb;
+    margin-bottom: 6px;
+}
+
+.pdf-step-badge {
+    background-color: #2563eb;
+    color: #ffffff;
+    font-size: 8.5pt;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-right: 6px;
+}
+
+.pdf-step-explanation {
+    font-size: 10pt;
+    color: #475569;
+    margin-bottom: 8px;
+    border-left: 3px solid #2563eb;
+    padding-left: 8px;
+}
+
+.pdf-math-display {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px;
+    text-align: center;
+    font-size: 12pt;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+/* Final Result */
+.pdf-final-box {
+    background-color: #f0fdf4;
+    border: 2px solid #22c55e;
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    page-break-inside: avoid;
+}
+
+.pdf-final-label {
+    font-size: 9pt;
+    font-weight: 800;
+    color: #15803d;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+
+.pdf-final-answer {
+    font-size: 18pt;
+    font-weight: 800;
+    color: #166534;
+}
+
+/* AI Insights & Stats */
+.pdf-insights-box {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    page-break-inside: avoid;
+}
+
+/* Graph */
+.pdf-graph-box {
+    margin-top: 20px;
+    text-align: center;
+    page-break-inside: avoid;
+}
+
+.pdf-graph-img {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+/* Page Break Controls */
+h1, h2, h3, h4, h5, h6 { page-break-after: avoid; }
+.pdf-step-card, .pdf-problem-box, .pdf-final-box, .pdf-graph-box, .pdf-insights-box { page-break-inside: avoid; }

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>APSTIN Solution Report - {{ problem }}</title>
+    <style>
+        {{ css_content | safe }}
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="pdf-header">
+        <table style="width: 100%;">
+            <tr>
+                <td style="width: 60%; vertical-align: middle;">
+                    <div class="pdf-brand">APSTIN</div>
+                    <div class="pdf-subtitle">Mathematical Solution Report</div>
+                </td>
+                <td style="text-align: right; width: 40%; vertical-align: middle;">
+                    <div class="pdf-category-badge">{{ category }}</div>
+                    <div class="pdf-timestamp">{{ export_time }}</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Problem Statement -->
+    <div class="pdf-problem-box">
+        <div class="pdf-section-label">Problem Statement</div>
+        <div class="pdf-problem-title">{{ problem }}</div>
+    </div>
+
+    <!-- Step-by-Step Educational Solution -->
+    {% if steps %}
+    <div class="pdf-section-title">Step-by-Step Educational Derivation</div>
+    {% for step in steps %}
+    <div class="pdf-step-card">
+        <div class="pdf-step-header">
+            <span class="pdf-step-badge">Step {{ step.step_number or loop.index }}</span>
+            {{ step.title }}
+        </div>
+        {% if step.explanation or step.description %}
+        <div class="pdf-step-explanation">{{ step.explanation or step.description }}</div>
+        {% endif %}
+        {% if step.expression or step.math %}
+        <div class="pdf-math-display">{{ step.expression or step.math }}</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <!-- Final Result -->
+    <div class="pdf-final-box">
+        <div class="pdf-final-label">✓ Final Result</div>
+        <div class="pdf-final-answer">{{ answer }}</div>
+    </div>
+
+    <!-- AI Insights & Statistics -->
+    {% if ai_explanation %}
+    <div class="pdf-insights-box">
+        <div class="pdf-section-label">AI Solution Insights & Statistics</div>
+        <table style="width: 100%; font-size: 9pt; border-collapse: collapse; margin-top: 6px;">
+            {% if ai_explanation.formula_used %}
+            <tr>
+                <td style="font-weight: bold; width: 30%; color: #475569; padding: 4px 0;">Formula Used:</td>
+                <td style="color: #2563eb; font-family: monospace;">{{ ai_explanation.formula_used }}</td>
+            </tr>
+            {% endif %}
+            {% if ai_explanation.why_it_applies %}
+            <tr>
+                <td style="font-weight: bold; color: #475569; padding: 4px 0;">Why it applies:</td>
+                <td style="color: #334155;">{{ ai_explanation.why_it_applies }}</td>
+            </tr>
+            {% endif %}
+            {% if ai_explanation.alternative_formulas %}
+            <tr>
+                <td style="font-weight: bold; color: #475569; padding: 4px 0;">Alternative Formulas:</td>
+                <td style="color: #64748b;">{{ ai_explanation.alternative_formulas }}</td>
+            </tr>
+            {% endif %}
+            {% if execution_time_ms %}
+            <tr>
+                <td style="font-weight: bold; color: #475569; padding: 4px 0;">Processing Time:</td>
+                <td style="color: #059669; font-family: monospace;">{{ execution_time_ms }} ms</td>
+            </tr>
+            {% endif %}
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- Visual Graph Plot -->
+    {% if graph_image %}
+    <div class="pdf-graph-box">
+        <div class="pdf-section-title" style="text-align: left;">Visual Graph Plot</div>
+        <img src="{{ graph_image }}" class="pdf-graph-img" alt="Graph Plot" />
+    </div>
+    {% endif %}
+
+</body>
+</html>
