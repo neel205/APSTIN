@@ -1,5 +1,5 @@
 from database.db import db
-from datetime import datetime
+from datetime import datetime, timezone
 
 class History(db.Model):
     __tablename__ = 'history'
@@ -10,7 +10,7 @@ class History(db.Model):
     answer = db.Column(db.Text, nullable=False)
     steps = db.Column(db.Text, nullable=True)  # Store JSON as string
     graph_data = db.Column(db.Text, nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
     execution_time_ms = db.Column(db.Float, nullable=True)
     is_favorite = db.Column(db.Boolean, default=False)
 
@@ -22,6 +22,11 @@ class History(db.Model):
                 steps_list = json.loads(self.steps)
             except:
                 pass
+        
+        created_at_iso = None
+        if self.created_at:
+            created_at_iso = self.created_at.strftime('%Y-%m-%dT%H:%M:%SZ')
+
         return {
             "id": self.id,
             "problem": self.problem,
@@ -29,7 +34,7 @@ class History(db.Model):
             "answer": self.answer,
             "steps": steps_list,
             "graph_data": self.graph_data,
-            "created_at": self.created_at.isoformat(),
+            "created_at": created_at_iso,
             "execution_time_ms": self.execution_time_ms,
             "is_favorite": self.is_favorite
         }

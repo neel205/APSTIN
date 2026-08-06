@@ -16,13 +16,15 @@ def save_to_history(problem, category, answer, steps, graph_data=None, execution
         if latest and latest.problem and latest.problem.strip() == problem_str and str(latest.answer or '') == str(answer_str or ''):
             return latest.to_dict()
 
+        from datetime import datetime, timezone
         record = History(
             problem=problem_str,
             category=category,
             answer=answer,
             steps=json.dumps(steps) if steps else None,
             graph_data=graph_data,
-            execution_time_ms=execution_time_ms
+            execution_time_ms=execution_time_ms,
+            created_at=datetime.now(timezone.utc)
         )
         db.session.add(record)
         db.session.commit()
@@ -33,7 +35,7 @@ def save_to_history(problem, category, answer, steps, graph_data=None, execution
         return None
 
 def get_all_history():
-    records = History.query.order_by(History.created_at.desc()).all()
+    records = History.query.order_by(History.id.desc()).all()
     return [r.to_dict() for r in records]
 
 def get_history_by_id(record_id):
