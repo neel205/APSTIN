@@ -77,7 +77,7 @@ APSTIN/
 
 1. **Clone the repository and enter directory**:
    ```bash
-   git clone https://github.com/jaydevsondha03/APSTIN.git
+   git clone <your-repository-url>
    cd APSTIN
    ```
 
