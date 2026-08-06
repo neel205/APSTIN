@@ -273,18 +273,22 @@ async function exportPDF() {
         }
     }
 
-    // Temporary print-optimized element
+    // Temporary print-optimized element (fixed position behind main canvas for valid html2canvas bounds)
     const reportWrapper = document.createElement('div');
     reportWrapper.id = 'pdf-report-export-temp';
-    reportWrapper.style.position = 'absolute';
-    reportWrapper.style.left = '-9999px';
+    reportWrapper.style.position = 'fixed';
+    reportWrapper.style.left = '0';
     reportWrapper.style.top = '0';
+    reportWrapper.style.zIndex = '-9999';
+    reportWrapper.style.opacity = '1';
+    reportWrapper.style.visibility = 'visible';
     reportWrapper.style.width = '794px'; // Standard A4 width at 96 DPI
     reportWrapper.style.background = '#ffffff';
     reportWrapper.style.color = '#0f172a';
     reportWrapper.style.fontFamily = "'Inter', system-ui, -apple-system, sans-serif";
     reportWrapper.style.padding = '32px';
     reportWrapper.style.boxSizing = 'border-box';
+    reportWrapper.style.pointerEvents = 'none';
 
     reportWrapper.innerHTML = `
         <style>
@@ -346,14 +350,36 @@ async function exportPDF() {
     if (window.MathJax && window.MathJax.typesetPromise) {
         try {
             await window.MathJax.typesetPromise([reportWrapper]);
-        } catch(e) {}
+        } catch(e) {
+            console.warn("MathJax report typeset info:", e);
+        }
+    }
+
+    // Wait for images to load
+    const imgs = Array.from(reportWrapper.querySelectorAll('img'));
+    await Promise.all(imgs.map(img => {
+        if (img.complete) return Promise.resolve();
+        return new Promise(resolve => {
+            img.onload = resolve;
+            img.onerror = resolve;
+        });
+    }));
+
+    // Allow slight delay for rendering reflow
+    await new Promise(r => setTimeout(r, 150));
+
+    // Verify container non-emptiness before export
+    if (!reportWrapper || reportWrapper.offsetHeight === 0 || reportWrapper.innerText.trim().length === 0) {
+        if (reportWrapper && reportWrapper.parentNode) reportWrapper.parentNode.removeChild(reportWrapper);
+        if (typeof showToast === 'function') showToast("Failed to generate PDF. Solution content is empty.", "error");
+        return;
     }
 
     const opt = {
         margin:       [0.4, 0.4, 0.4, 0.4],
         filename:     `APSTIN_Solution_${Date.now()}.pdf`,
         image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff' },
+        html2canvas:  { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff', windowWidth: 1024 },
         jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' },
         pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
     };
@@ -363,9 +389,9 @@ async function exportPDF() {
         if (typeof showToast === 'function') showToast("PDF report exported successfully.", "success");
     } catch(err) {
         console.error("PDF export error:", err);
-        if (typeof showToast === 'function') showToast("Export failed. Please try again.", "danger");
+        if (typeof showToast === 'function') showToast("Failed to generate PDF. Please try again.", "error");
     } finally {
-        if (reportWrapper.parentNode) {
+        if (reportWrapper && reportWrapper.parentNode) {
             reportWrapper.parentNode.removeChild(reportWrapper);
         }
     }
