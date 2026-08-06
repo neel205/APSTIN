@@ -964,21 +964,76 @@ mjx-mo {
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(220, 38, 38, 0.2);
 }
 
-.apstin-toast {
+/* Custom APSTIN Toast System (Top-Right Stacked) */
+.apstin-toast-container {
     position: fixed;
-    bottom: 30px;
-    right: 30px;
-    background: rgba(15, 23, 42, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    top: 25px;
+    right: 25px;
     z-index: 10000;
-    transform: translateY(100px);
-    opacity: 0;
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 380px;
+    width: calc(100% - 50px);
+    pointer-events: none;
 }
 
-.apstin-toast.show {
-    transform: translateY(0);
+.apstin-toast-item {
+    pointer-events: auto;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-left-width: 4px;
+    border-radius: 14px;
+    padding: 12px 16px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transform: translateX(120%);
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.apstin-toast-item.show {
+    transform: translateX(0);
     opacity: 1;
+}
+
+.apstin-toast-item.toast-success {
+    border-left-color: #22c55e;
+}
+
+.apstin-toast-item.toast-danger,
+.apstin-toast-item.toast-error {
+    border-left-color: #ef4444;
+}
+
+.apstin-toast-item.toast-warning {
+    border-left-color: #f59e0b;
+}
+
+.apstin-toast-item.toast-info,
+.apstin-toast-item.toast-primary {
+    border-left-color: #3b82f6;
+}
+
+.apstin-toast-close {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 1.1rem;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 6px;
+    transition: color 0.2s, background 0.2s;
+}
+
+.apstin-toast-close:hover {
+    color: #f8fafc;
+    background: rgba(255, 255, 255, 0.1);
 }

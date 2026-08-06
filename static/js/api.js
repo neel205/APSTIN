@@ -63,11 +63,15 @@ async function solveProblem(query, options = {}) {
         if (response.ok) {
             renderSolution(data);
         } else {
-            showError(data.error || "An unknown error occurred.");
+            const errText = data.error || "Invalid mathematical expression.";
+            showError(errText);
+            if (typeof showToast === 'function') showToast(errText, "error");
         }
     } catch (error) {
         loadingSpinner.style.display = 'none';
-        showError("Network error. Could not connect to the server.");
+        const netErr = "Network error. Could not connect to server.";
+        showError(netErr);
+        if (typeof showToast === 'function') showToast(netErr, "error");
     }
 }
 
@@ -212,7 +216,7 @@ function escapeLatex(str) {
 function copySolution() {
     const answer = document.getElementById('sol-answer').innerText;
     navigator.clipboard.writeText(answer).then(() => {
-        showToast("Success", "Solution copied to clipboard!", "success");
+        if (typeof showToast === 'function') showToast("Solution copied to clipboard!", "success");
         const btn = document.getElementById('copy-btn');
         const origHtml = btn.innerHTML;
         btn.innerHTML = '<i class="bi bi-check"></i>';
@@ -225,13 +229,12 @@ function copySolution() {
 }
 
 function exportPDF() {
-    if(typeof html2pdf === 'undefined') {
-        showToast("Error", "PDF Export library not loaded.", "danger");
+    if (typeof html2pdf === 'undefined') {
+        if (typeof showToast === 'function') showToast("PDF Export library failed to load.", "danger");
         return;
     }
-    showToast("Info", "Generating Professional PDF...", "info");
+    if (typeof showToast === 'function') showToast("Generating PDF report...", "info");
     const element = document.getElementById('print-area');
-    // Hide buttons during export
     const noPrintElements = document.querySelectorAll('.no-print');
     noPrintElements.forEach(el => el.style.display = 'none');
     
@@ -244,53 +247,27 @@ function exportPDF() {
     };
     
     html2pdf().set(opt).from(element).save().then(() => {
-        showToast("Success", "PDF Exported Successfully!", "success");
+        if (typeof showToast === 'function') showToast("PDF report exported successfully.", "success");
+        noPrintElements.forEach(el => el.style.display = '');
+    }).catch(err => {
+        if (typeof showToast === 'function') showToast("Export failed. Please try again.", "danger");
         noPrintElements.forEach(el => el.style.display = '');
     });
 }
 
-// Global Toast System
-function showToast(title, message, type='primary') {
-    const container = document.getElementById('toast-container');
-    if(!container) return;
-    
-    const icons = {
-        'success': 'bi-check-circle-fill text-success',
-        'danger': 'bi-exclamation-triangle-fill text-danger',
-        'info': 'bi-info-circle-fill text-info',
-        'primary': 'bi-bell-fill text-primary'
-    };
-    
-    const toast = document.createElement('div');
-    toast.className = 'apstin-toast';
-    toast.innerHTML = `
-        <i class="bi ${icons[type]} fs-4"></i>
-        <div>
-            <strong class="d-block text-white">${title}</strong>
-            <span class="small text-muted">${message}</span>
-        </div>
-    `;
-    
-    container.appendChild(toast);
-    setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateX(100%)';
-        setTimeout(() => toast.remove(), 300);
-    }, 4000);
-}
-
-// History Functions (Basic definitions to avoid undefined errors)
-async function loadHistory() { /* Implementation moved to history page specific scripts if needed, or kept generic */ }
-async function deleteHistory(id) { /* implementation */ }
-async function clearHistory() { /* implementation */ }
+// History Favorite Toggle Helper
 async function toggleFavorite(id) {
     try {
         const res = await fetch(`/api/history/${id}/favorite`, { method: 'POST' });
-        if(res.ok) {
-            showToast("Success", "Favorite status updated.", "success");
-            loadHistory();
+        if (res.ok) {
+            const data = await res.json();
+            const isFav = data.is_favorite;
+            if (typeof showToast === 'function') {
+                showToast(isFav ? "Added to favorites." : "Removed from favorites.", isFav ? "success" : "info");
+            }
+            if (typeof loadHistory === 'function') loadHistory();
         }
     } catch(e) {
-        showToast("Error", "Could not update favorite.", "danger");
+        if (typeof showToast === 'function') showToast("Failed to update favorite status.", "danger");
     }
 }

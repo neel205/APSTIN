@@ -17,11 +17,10 @@ document.addEventListener("DOMContentLoaded", function() {
             const newTheme = e.target.checked ? 'dark' : 'light';
             localStorage.setItem('apstin-theme', newTheme);
             document.documentElement.setAttribute('data-theme', newTheme);
-            
-            // Re-render plotly if on dashboard
-            if (window.Plotly && document.getElementById('graph-container').getElementsByClassName('js-plotly-plot').length > 0) {
-                // For a smooth experience without a full reload, we just reload the page for now
-                // since a hard reload re-renders Plotly correctly. 
+            if (typeof showToast === 'function') {
+                showToast(`Theme updated to ${newTheme} mode.`, 'info');
+            }
+            if (window.Plotly && document.getElementById('graph-container') && document.getElementById('graph-container').getElementsByClassName('js-plotly-plot').length > 0) {
                 window.location.reload();
             }
         });
@@ -272,28 +271,86 @@ window.showConfirmModal = function(options = {}) {
     });
 };
 
-// Global Toast Notification Utility
-window.showToast = function(message, type = 'success') {
-    const toast = document.getElementById('apstinToast');
-    const toastMsg = document.getElementById('toastMessage');
-    const toastIcon = document.getElementById('toastIcon');
+// Global Top-Right Stacked Toast Notification Utility
+window.showToast = function(msgOrTitle, msgOrType, typeOrDuration) {
+    let message = msgOrTitle;
+    let type = 'success';
+    let duration = 4000;
 
-    if (!toast) return;
-
-    toastMsg.innerText = message;
-    if (type === 'success') {
-        toastIcon.className = 'bi bi-check-circle-fill fs-5 text-success';
-    } else if (type === 'danger' || type === 'error') {
-        toastIcon.className = 'bi bi-x-circle-fill fs-5 text-danger';
-    } else {
-        toastIcon.className = 'bi bi-info-circle-fill fs-5 text-info';
+    if (typeof msgOrType === 'string' && (msgOrType === 'success' || msgOrType === 'danger' || msgOrType === 'error' || msgOrType === 'warning' || msgOrType === 'info' || msgOrType === 'primary')) {
+        type = msgOrType;
+        if (typeof typeOrDuration === 'number') duration = typeOrDuration;
+    } else if (typeof msgOrType === 'string') {
+        message = msgOrType;
+        if (typeof typeOrDuration === 'string') type = typeOrDuration;
     }
 
-    toast.style.display = 'flex';
+    let container = document.getElementById('apstinToastContainer');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'apstinToastContainer';
+        container.className = 'apstin-toast-container';
+        document.body.appendChild(container);
+    }
+
+    const toast = document.createElement('div');
+    toast.className = `apstin-toast-item toast-${type}`;
+
+    let iconClass = 'bi-check-circle-fill text-success';
+    if (type === 'danger' || type === 'error') {
+        iconClass = 'bi-exclamation-triangle-fill text-danger';
+    } else if (type === 'warning') {
+        iconClass = 'bi-exclamation-circle-fill text-warning';
+    } else if (type === 'info' || type === 'primary') {
+        iconClass = 'bi-info-circle-fill text-info';
+    }
+
+    toast.innerHTML = `
+        <div class="d-flex align-items-center gap-2 overflow-hidden">
+            <i class="bi ${iconClass} fs-5 flex-shrink-0"></i>
+            <span class="small fw-semibold text-break">${message}</span>
+        </div>
+        <button type="button" class="apstin-toast-close" aria-label="Close">&times;</button>
+    `;
+
+    container.appendChild(toast);
+
     setTimeout(() => toast.classList.add('show'), 10);
 
-    setTimeout(() => {
+    let timer = null;
+    let remaining = duration;
+    let start = Date.now();
+
+    function startTimer() {
+        start = Date.now();
+        timer = setTimeout(closeToast, remaining);
+    }
+
+    function pauseTimer() {
+        clearTimeout(timer);
+        remaining -= Date.now() - start;
+    }
+
+    function closeToast() {
+        clearTimeout(timer);
         toast.classList.remove('show');
-        setTimeout(() => toast.style.display = 'none', 300);
-    }, 3000);
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+            }
+        }, 350);
+    }
+
+    const closeBtn = toast.querySelector('.apstin-toast-close');
+    if (closeBtn) {
+        closeBtn.onclick = (e) => {
+            e.stopPropagation();
+            closeToast();
+        };
+    }
+
+    toast.onmouseenter = pauseTimer;
+    toast.onmouseleave = startTimer;
+
+    startTimer();
 };
