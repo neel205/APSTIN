@@ -7,13 +7,14 @@ import json
 def client():
     app = create_app()
     app.config['TESTING'] = True
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///:memory:'
     
+    with app.app_context():
+        from models.history import History
+        db.create_all()
+        History.query.delete()
+        db.session.commit()
     with app.test_client() as client:
-        with app.app_context():
-            from models.history import History
-            db.create_all()
-            History.query.delete()
-            db.session.commit()
         yield client
 
 def test_index_route(client):

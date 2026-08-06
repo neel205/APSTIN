@@ -101,6 +101,7 @@ def generate_graph(query: str):
             xaxis_title=f"{common_var}",
             yaxis_title=f"f({common_var})",
             template='plotly_white',
+            images=[],
             margin=dict(l=40, r=40, t=60, b=40),
             hovermode='x unified'
         )

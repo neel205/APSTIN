@@ -166,23 +166,24 @@
     }
     
     function getRelativeDateLabel(dateString) {
-        if (!dateString) return "Earlier";
+        if (!dateString) return "Older";
         const isoStr = String(dateString).replace(' ', 'T');
         const d = new Date(isoStr);
-        if (isNaN(d.getTime())) return "Earlier";
+        if (isNaN(d.getTime())) return "Older";
 
-        const today = new Date();
-        const yesterday = new Date(today);
-        yesterday.setDate(yesterday.getDate() - 1);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const targetDate = new Date(d.getFullYear(), d.getMonth(), d.getDate());
         
-        if (d.toDateString() === today.toDateString()) return "Today";
-        if (d.toDateString() === yesterday.toDateString()) return "Yesterday";
+        const diffTime = today.getTime() - targetDate.getTime();
+        const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24)); 
         
-        const diffTime = Math.abs(today - d);
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
-        if (diffDays <= 7) return "Last Week";
+        if (diffDays <= 0) return "Today";
+        if (diffDays === 1) return "Yesterday";
+        if (diffDays <= 7) return "This Week";
+        if (diffDays <= 30) return "This Month";
         
-        return "Earlier";
+        return "Older";
     }
 
     function renderHistory() {
@@ -220,9 +221,10 @@
         });
         
         let html = '';
-        const order = ["Today", "Yesterday", "Last Week", "Earlier"];
+        const order = ["Today", "Yesterday", "This Week", "This Month", "Older"];
+        const labelsToRender = Array.from(new Set([...order, ...Object.keys(grouped)]));
         
-        order.forEach(label => {
+        labelsToRender.forEach(label => {
             if (grouped[label] && grouped[label].length > 0) {
                 html += `<h6 class="fw-bold text-muted text-uppercase tracking-wider fs-7 mt-4 mb-3 ps-2 border-start border-primary border-3">${label}</h6>`;
                 html += `<div class="d-flex flex-column gap-3">`;

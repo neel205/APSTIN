@@ -112,13 +112,26 @@ function renderSolution(data) {
             // Adjust plot template based on current theme
             const currentTheme = document.documentElement.getAttribute('data-theme');
             if (currentTheme === 'dark') {
-                figure.layout.template = 'plotly_dark';
                 figure.layout.paper_bgcolor = '#0d1117';
                 figure.layout.plot_bgcolor = '#0d1117';
                 figure.layout.font = { color: '#8b949e' };
+                if (figure.layout.xaxis) {
+                    figure.layout.xaxis.gridcolor = '#21262d';
+                    figure.layout.xaxis.zerolinecolor = '#30363d';
+                }
+                if (figure.layout.yaxis) {
+                    figure.layout.yaxis.gridcolor = '#21262d';
+                    figure.layout.yaxis.zerolinecolor = '#30363d';
+                }
             } else {
                 figure.layout.paper_bgcolor = '#f8fafc';
                 figure.layout.plot_bgcolor = '#f8fafc';
+            }
+            
+            // Remove any background images, logos, or watermarks from graph layout
+            figure.layout.images = [];
+            if (figure.layout.template && figure.layout.template.layout) {
+                figure.layout.template.layout.images = [];
             }
             
             figure.layout.autosize = true;
