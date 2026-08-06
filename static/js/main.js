@@ -178,3 +178,122 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 });
+
+// Global Custom Confirmation Modal Utility
+window.showConfirmModal = function(options = {}) {
+    return new Promise((resolve) => {
+        const backdrop = document.getElementById('apstinConfirmModal');
+        const titleEl = document.getElementById('confirmModalTitle');
+        const msgEl = document.getElementById('confirmModalMessage');
+        const iconEl = document.getElementById('confirmModalIcon');
+        const cancelBtn = document.getElementById('confirmModalCancelBtn');
+        const confirmBtn = document.getElementById('confirmModalConfirmBtn');
+        const confirmBtnText = document.getElementById('confirmModalConfirmText');
+        const confirmBtnIcon = document.getElementById('confirmModalBtnIcon');
+
+        if (!backdrop) {
+            resolve(false);
+            return;
+        }
+
+        const triggerElement = document.activeElement;
+
+        titleEl.innerText = options.title || 'Are you sure?';
+        msgEl.innerHTML = options.message || 'This action cannot be undone.';
+        confirmBtnText.innerText = options.confirmText || 'Delete';
+        
+        if (options.iconClass) {
+            iconEl.className = `bi ${options.iconClass} display-4`;
+        } else {
+            iconEl.className = 'bi bi-exclamation-triangle-fill display-4';
+        }
+
+        if (options.confirmBtnIcon) {
+            confirmBtnIcon.className = `bi ${options.confirmBtnIcon} me-2`;
+        } else {
+            confirmBtnIcon.className = 'bi bi-trash3-fill me-2';
+        }
+
+        backdrop.style.display = 'flex';
+        setTimeout(() => backdrop.classList.add('show'), 10);
+
+        confirmBtn.focus();
+
+        function closeModal(result) {
+            backdrop.classList.remove('show');
+            setTimeout(() => {
+                backdrop.style.display = 'none';
+                if (triggerElement && typeof triggerElement.focus === 'function') {
+                    triggerElement.focus();
+                }
+            }, 250);
+            cleanup();
+            resolve(result);
+        }
+
+        function onCancel() { closeModal(false); }
+        function onConfirm() { closeModal(true); }
+
+        function onKeyDown(e) {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                onCancel();
+            }
+            if (e.key === 'Tab') {
+                const focusables = [cancelBtn, confirmBtn];
+                const idx = focusables.indexOf(document.activeElement);
+                if (e.shiftKey && idx === 0) {
+                    e.preventDefault();
+                    confirmBtn.focus();
+                } else if (!e.shiftKey && idx === focusables.length - 1) {
+                    e.preventDefault();
+                    cancelBtn.focus();
+                }
+            }
+        }
+
+        function onBackdropClick(e) {
+            if (e.target === backdrop) {
+                onCancel();
+            }
+        }
+
+        cancelBtn.addEventListener('click', onCancel);
+        confirmBtn.addEventListener('click', onConfirm);
+        backdrop.addEventListener('click', onBackdropClick);
+        document.addEventListener('keydown', onKeyDown);
+
+        function cleanup() {
+            cancelBtn.removeEventListener('click', onCancel);
+            confirmBtn.removeEventListener('click', onConfirm);
+            backdrop.removeEventListener('click', onBackdropClick);
+            document.removeEventListener('keydown', onKeyDown);
+        }
+    });
+};
+
+// Global Toast Notification Utility
+window.showToast = function(message, type = 'success') {
+    const toast = document.getElementById('apstinToast');
+    const toastMsg = document.getElementById('toastMessage');
+    const toastIcon = document.getElementById('toastIcon');
+
+    if (!toast) return;
+
+    toastMsg.innerText = message;
+    if (type === 'success') {
+        toastIcon.className = 'bi bi-check-circle-fill fs-5 text-success';
+    } else if (type === 'danger' || type === 'error') {
+        toastIcon.className = 'bi bi-x-circle-fill fs-5 text-danger';
+    } else {
+        toastIcon.className = 'bi bi-info-circle-fill fs-5 text-info';
+    }
+
+    toast.style.display = 'flex';
+    setTimeout(() => toast.classList.add('show'), 10);
+
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.style.display = 'none', 300);
+    }, 3000);
+};

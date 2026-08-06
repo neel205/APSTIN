@@ -170,7 +170,35 @@
                         class="bi bi-arrow-up-circle me-1"></i> Back to Top</a>
             </div>
         </div>
-    </footer>
+    <!-- Custom APSTIN Confirmation Modal -->
+    <div id="apstinConfirmModal" class="apstin-modal-backdrop" tabIndex="-1" role="dialog" aria-hidden="true" style="display: none;">
+        <div class="apstin-modal-dialog">
+            <div class="apstin-modal-content glass-card border border-danger border-opacity-25 rounded-4 shadow-lg p-4 p-md-5 text-center">
+                <div class="apstin-modal-icon mb-3 text-danger">
+                    <i id="confirmModalIcon" class="bi bi-exclamation-triangle-fill display-4"></i>
+                </div>
+                <h4 id="confirmModalTitle" class="fw-bold mb-2 text-primary">Clear History?</h4>
+                <p id="confirmModalMessage" class="text-muted leading-relaxed mb-4">
+                    Are you sure you want to delete all solution history?<br>
+                    <span class="small text-danger fw-semibold">This action cannot be undone.</span>
+                </p>
+                <div class="d-flex align-items-center justify-content-center gap-3">
+                    <button type="button" id="confirmModalCancelBtn" class="btn btn-outline-secondary rounded-pill px-4 py-2 fw-semibold">
+                        Cancel
+                    </button>
+                    <button type="button" id="confirmModalConfirmBtn" class="btn btn-danger rounded-pill px-4 py-2 fw-bold shadow-sm hover-lift">
+                        <i id="confirmModalBtnIcon" class="bi bi-trash3-fill me-2"></i><span id="confirmModalConfirmText">Delete History</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom APSTIN Toast Notification -->
+    <div id="apstinToast" class="apstin-toast shadow-lg rounded-pill p-3 px-4 text-white d-flex align-items-center gap-3" style="display: none;">
+        <i id="toastIcon" class="bi bi-check-circle-fill fs-5 text-success"></i>
+        <span id="toastMessage" class="fw-semibold">Action completed successfully.</span>
+    </div>
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

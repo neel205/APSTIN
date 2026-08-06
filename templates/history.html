@@ -307,24 +307,52 @@
     }
 
     async function deleteHistoryUI(id) {
-        if(confirm("Delete this record?")) {
-            try {
-                await fetch(`/api/history/${id}`, { method: 'DELETE' });
-                if (typeof showToast === 'function') showToast("Success", "Record deleted.", "success");
+        const confirmed = await showConfirmModal({
+            title: "Delete History Record?",
+            message: "Are you sure you want to delete this calculation record?<br><span class='small text-danger fw-semibold'>This action cannot be undone.</span>",
+            confirmText: "Delete",
+            confirmBtnIcon: "bi-trash3-fill",
+            iconClass: "bi-exclamation-triangle-fill"
+        });
+        if (!confirmed) return;
+
+        try {
+            const res = await fetch(`/api/history/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                showToast("History item deleted successfully.", "success");
                 loadHistory();
                 loadStats();
-            } catch(e) { console.error(e); }
+            } else {
+                showToast("Failed to delete history item.", "error");
+            }
+        } catch(e) { 
+            console.error(e); 
+            showToast("Error deleting history item.", "error");
         }
     }
 
     async function clearHistoryUI() {
-        if(confirm("Are you sure you want to clear all history? This cannot be undone.")) {
-            try {
-                await fetch(`/api/history`, { method: 'DELETE' });
-                if (typeof showToast === 'function') showToast("Info", "History cleared.", "primary");
+        const confirmed = await showConfirmModal({
+            title: "Clear All History?",
+            message: "Are you sure you want to delete all solution history?<br><span class='small text-danger fw-semibold'>This action cannot be undone.</span>",
+            confirmText: "Clear History",
+            confirmBtnIcon: "bi-trash3-fill",
+            iconClass: "bi-trash3-fill"
+        });
+        if (!confirmed) return;
+
+        try {
+            const res = await fetch(`/api/history`, { method: 'DELETE' });
+            if (res.ok) {
+                showToast("History cleared successfully.", "success");
                 loadHistory();
                 loadStats();
-            } catch(e) { console.error(e); }
+            } else {
+                showToast("Failed to clear history.", "error");
+            }
+        } catch(e) { 
+            console.error(e); 
+            showToast("Error clearing history.", "error");
         }
     }
 </script>
