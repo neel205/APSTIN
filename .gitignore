@@ -38,6 +38,8 @@ htmlcov/
 
 # Flask / SQLite Instances
 instance/
+*.db
+apstin.db
 
 # IDE & Editors
 .vscode/
