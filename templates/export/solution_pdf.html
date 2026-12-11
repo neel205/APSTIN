@@ -27,7 +27,7 @@
     <!-- Problem Statement -->
     <div class="pdf-problem-box">
         <div class="pdf-section-label">Problem Statement</div>
-        <div class="pdf-problem-title">{{ problem }}</div>
+        <div class="pdf-problem-title">{{ problem | safe }}</div>
     </div>
 
     <!-- Step-by-Step Educational Solution -->
@@ -42,8 +42,8 @@
         {% if step.explanation or step.description %}
         <div class="pdf-step-explanation">{{ step.explanation or step.description }}</div>
         {% endif %}
-        {% if step.expression or step.math %}
-        <div class="pdf-math-display">{{ step.expression or step.math }}</div>
+        {% if step.formatted_math or step.expression or step.math %}
+        <div class="pdf-math-display">{{ (step.formatted_math or step.expression or step.math) | safe }}</div>
         {% endif %}
     </div>
     {% endfor %}
@@ -52,7 +52,7 @@
     <!-- Final Result -->
     <div class="pdf-final-box">
         <div class="pdf-final-label">✓ Final Result</div>
-        <div class="pdf-final-answer">{{ answer }}</div>
+        <div class="pdf-final-answer">{{ answer | safe }}</div>
     </div>
 
     <!-- AI Insights & Statistics -->
@@ -88,11 +88,11 @@
     </div>
     {% endif %}
 
-    <!-- Visual Graph Plot -->
+    <!-- Visualization Graph Plot -->
     {% if graph_image %}
     <div class="pdf-graph-box">
-        <div class="pdf-section-title" style="text-align: left;">Visual Graph Plot</div>
-        <img src="{{ graph_image }}" class="pdf-graph-img" alt="Graph Plot" />
+        <div class="pdf-section-title" style="text-align: left;">Visualization</div>
+        <img src="{{ graph_image }}" class="pdf-graph-img" alt="Visualization Graph Plot" />
     </div>
     {% endif %}
 

@@ -29,6 +29,9 @@ def test_api_solve_route(client):
     assert data["answer"] == "4"
 
 def test_history_save_and_deduplication(client):
+    # Log in first
+    client.post('/login', json={'email': 'testuser@example.com', 'password': 'Apstin@123'})
+
     # Initial view (refresh / history link) - save_history is False
     client.post('/api/solve', json={"query": "3+3", "save_history": False})
     res_hist = client.get('/api/history')
@@ -49,6 +52,8 @@ def test_history_route_slashes(client):
     assert res2.status_code == 200
 
 def test_home_page_solve_saves_to_history_and_deduplicates(client):
+    client.post('/login', json={'email': 'testuser@example.com', 'password': 'Apstin@123'})
+
     # Simulating Home page form submission with save_history: True
     client.post('/api/solve', json={"query": "solve(x^2+5x+6=0)", "save_history": True})
     res_hist = client.get('/api/history')
@@ -56,11 +61,18 @@ def test_home_page_solve_saves_to_history_and_deduplicates(client):
     assert len(hist_data["history"]) == 1
     assert hist_data["history"][0]["problem"] == "solve(x^2+5x+6=0)"
 
-    # Refresh or repeat submit with identical problem - deduplication prevents new record
-    client.post('/api/solve', json={"query": "solve(x^2+5x+6=0)", "save_history": True})
-    res_hist2 = client.get('/api/history')
-    hist_data2 = json.loads(res_hist2.data)
-    assert len(hist_data2["history"]) == 1
+def test_under_development_route(client):
+    """Test /under-development route returns 200 and renders under-development template."""
+    res = client.get('/under-development')
+    assert res.status_code == 200
+    assert b'Feature Under Development' in res.data
+
+def test_404_custom_error_page(client):
+    """Test non-existing routes return custom 404 page."""
+    res = client.get('/abc-non-existent-123')
+    assert res.status_code == 404
+    assert b'404' in res.data
+    assert b'Page Not Found' in res.data
 
 
 

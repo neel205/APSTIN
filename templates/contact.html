@@ -11,22 +11,243 @@
         <div class="row justify-content-center">
             <div class="col-md-6">
                 <div class="glass-card-solid p-4 text-start">
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Name</label>
-                        <input type="text" class="form-control bg-light-subtle border-0" placeholder="Your Name">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Email</label>
-                        <input type="email" class="form-control bg-light-subtle border-0" placeholder="your@email.com">
-                    </div>
-                    <div class="mb-4">
-                        <label class="form-label fw-bold">Message</label>
-                        <textarea class="form-control bg-light-subtle border-0" rows="4" placeholder="How can we help?"></textarea>
-                    </div>
-                    <button class="btn btn-primary w-100 btn-ripple">Send Message</button>
+                    <form id="contactForm" novalidate action="/contact" method="POST">
+                        <div id="contactFormAlert" class="alert d-none mb-3" role="alert"></div>
+                        {% if error %}
+                        <div class="alert alert-danger mb-3" role="alert">{{ error }}</div>
+                        {% endif %}
+                        {% if success %}
+                        <div class="alert alert-success mb-3" role="alert">{{ success }}</div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label for="userName" class="form-label fw-bold">Name</label>
+                            <input type="text" id="userName" name="name" class="form-control bg-light-subtle border-0" placeholder="Your Name" required value="{{ form_data.name if form_data else '' }}">
+                        </div>
+                        <div class="mb-3">
+                            <label for="userEmail" class="form-label fw-bold">Email address:</label>
+                            <input
+                                type="email"
+                                id="userEmail"
+                                name="email"
+                                class="form-control bg-light-subtle border-0"
+                                placeholder="name@example.com"
+                                required
+                                autocomplete="email"
+                                aria-describedby="userEmailFeedback"
+                                value="{{ form_data.email if form_data else '' }}"
+                            >
+                            <div id="userEmailFeedback" class="invalid-feedback small mt-1" role="alert" aria-live="polite">Please enter a valid email address.</div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="userMessage" class="form-label fw-bold">Message</label>
+                            <textarea id="userMessage" name="message" class="form-control bg-light-subtle border-0" rows="4" placeholder="How can we help?" required>{{ form_data.message if form_data else '' }}</textarea>
+                        </div>
+                        <button type="submit" id="contactSubmitBtn" class="btn btn-primary w-100 btn-ripple">Send Message</button>
+                    </form>
                 </div>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const contactForm = document.getElementById('contactForm');
+    const emailInput = document.getElementById('userEmail');
+    const emailFeedback = document.getElementById('userEmailFeedback');
+    const alertBox = document.getElementById('contactFormAlert');
+    const submitBtn = document.getElementById('contactSubmitBtn');
+
+    if (!emailInput) return;
+
+    // Real-time allowed characters filter: A-Z, a-z, 0-9, @, ., _, -
+    const DISALLOWED_CHARS_REGEX = /[^a-zA-Z0-9@._-]/g;
+    const EMAIL_FORMAT_REGEX = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+    let formSubmitted = false;
+
+    function sanitizeEmailInput(input) {
+        if (!input) return;
+        const cleaned = input.value.replace(DISALLOWED_CHARS_REGEX, '');
+        if (input.value !== cleaned) {
+            input.value = cleaned;
+        }
+    }
+
+    function validateEmailInput(showErrorIfEmpty = false) {
+        if (!emailInput) return false;
+
+        // Trim leading and trailing whitespace
+        const val = emailInput.value.trim();
+        emailInput.value = val;
+
+        // 1. If field is completely empty
+        if (val === '') {
+            if (showErrorIfEmpty || formSubmitted) {
+                emailInput.classList.add('is-invalid');
+                emailInput.classList.remove('is-valid');
+                if (emailFeedback) {
+                    emailFeedback.textContent = "Please enter a valid email address.";
+                    emailFeedback.style.display = 'block';
+                }
+                emailInput.setCustomValidity("Please enter a valid email address.");
+                return false;
+            } else {
+                // Do not show an error while the field is completely empty unless the user submits the form
+                emailInput.classList.remove('is-invalid');
+                emailInput.classList.remove('is-valid');
+                if (emailFeedback) {
+                    emailFeedback.style.display = 'none';
+                }
+                emailInput.setCustomValidity("");
+                return true;
+            }
+        }
+
+        // 2. Validate email format
+        if (!EMAIL_FORMAT_REGEX.test(val)) {
+            emailInput.classList.add('is-invalid');
+            emailInput.classList.remove('is-valid');
+            if (emailFeedback) {
+                emailFeedback.textContent = "Please enter a valid email address.";
+                emailFeedback.style.display = 'block';
+            }
+            emailInput.setCustomValidity("Please enter a valid email address.");
+            return false;
+        }
+
+        // 3. Valid email
+        emailInput.classList.remove('is-invalid');
+        emailInput.classList.add('is-valid');
+        if (emailFeedback) {
+            emailFeedback.style.display = 'none';
+        }
+        emailInput.setCustomValidity("");
+        return true;
+    }
+
+    // Block spaces on keydown
+    emailInput.addEventListener('keydown', function (e) {
+        if (e.key === ' ' || e.code === 'Space' || e.keyCode === 32) {
+            e.preventDefault();
+        }
+    });
+
+    // Real-time character filtering on typing
+    emailInput.addEventListener('input', function () {
+        sanitizeEmailInput(this);
+        if (this.value.trim() !== '' || formSubmitted) {
+            validateEmailInput(formSubmitted);
+        } else {
+            this.classList.remove('is-invalid');
+            if (emailFeedback) emailFeedback.style.display = 'none';
+            this.setCustomValidity("");
+        }
+    });
+
+    // Handle paste, autofill, change, blur
+    ['paste', 'change', 'blur'].forEach(eventName => {
+        emailInput.addEventListener(eventName, function () {
+            setTimeout(() => {
+                sanitizeEmailInput(emailInput);
+                if (emailInput.value.trim() !== '' || formSubmitted) {
+                    validateEmailInput(formSubmitted);
+                }
+            }, 0);
+        });
+    });
+
+    // Handle Form Submission
+    if (contactForm) {
+        contactForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            formSubmitted = true;
+
+            // Trim leading/trailing whitespace
+            emailInput.value = emailInput.value.trim();
+            sanitizeEmailInput(emailInput);
+
+            const isValid = validateEmailInput(true);
+
+            if (!isValid) {
+                emailInput.focus();
+                return false;
+            }
+
+            if (!contactForm.checkValidity()) {
+                contactForm.reportValidity();
+                return false;
+            }
+
+            const nameInput = document.getElementById('userName');
+            const messageInput = document.getElementById('userMessage');
+
+            const payload = {
+                name: nameInput ? nameInput.value.trim() : '',
+                email: emailInput.value.trim(),
+                message: messageInput ? messageInput.value.trim() : ''
+            };
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Sending...';
+            }
+
+            if (alertBox) {
+                alertBox.className = 'alert d-none mb-3';
+                alertBox.textContent = '';
+            }
+
+            try {
+                const response = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    if (alertBox) {
+                        alertBox.className = 'alert alert-success mb-3 fade-in';
+                        alertBox.textContent = data.message || 'Message sent successfully.';
+                    }
+                    contactForm.reset();
+                    emailInput.classList.remove('is-valid', 'is-invalid');
+                    formSubmitted = false;
+                } else {
+                    if (alertBox) {
+                        alertBox.className = 'alert alert-danger mb-3 fade-in';
+                        alertBox.textContent = data.error || 'Failed to send message. Please try again.';
+                    }
+                    if (data.error && data.error.toLowerCase().includes('email')) {
+                        emailInput.classList.add('is-invalid');
+                        if (emailFeedback) {
+                            emailFeedback.textContent = data.error;
+                            emailFeedback.style.display = 'block';
+                        }
+                    }
+                }
+
+            } catch (err) {
+                if (alertBox) {
+                    alertBox.className = 'alert alert-danger mb-3 fade-in';
+                    alertBox.textContent = 'An unexpected network error occurred. Please try again later.';
+                }
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = 'Send Message';
+                }
+            }
+        });
+    }
+});
+</script>
 {% endblock %}

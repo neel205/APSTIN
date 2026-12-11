@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}User Profile — APSTIN{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+            <!-- Profile Card -->
+            <div class="glass-card-solid p-4 p-md-5 rounded-4 shadow-lg slide-up mb-4">
+                <div class="d-flex flex-column flex-sm-row align-items-center gap-4 border-bottom pb-4 mb-4">
+                    <div class="position-relative">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold fs-2 shadow-sm border border-primary border-opacity-25" style="width: 90px; height: 90px; overflow: hidden;">
+                            {% if current_user.avatar_url %}
+                                <img src="{{ current_user.avatar_url }}" alt="Profile Avatar" class="w-100 h-100 object-fit-cover">
+                            {% else %}
+                                <i class="bi bi-person-fill fs-1"></i>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="text-center text-sm-start flex-grow-1">
+                        <h3 class="fw-bold mb-1 text-primary">{{ current_user.full_name or 'APSTIN User' }}</h3>
+                        <p class="text-muted small mb-2 font-monospace">{{ current_user.email }}</p>
+                        <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-sm-start">
+                            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary px-3 py-1 rounded-pill">
+                                <i class="bi bi-shield-lock me-1"></i> Provider: {{ (current_user.auth_provider or 'Email') | capitalize }}
+                            </span>
+                            <span class="badge bg-secondary bg-opacity-25 text-muted border px-3 py-1 rounded-pill" id="memberSinceBadge">
+                                <i class="bi bi-calendar3 me-1"></i> Member Since: <span id="memberSinceDate">{{ current_user.created_at | format_member_since }}</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Information List -->
+                <div class="row g-4 mb-4">
+                    <div class="col-sm-6">
+                        <label class="form-label small fw-semibold text-muted text-uppercase tracking-wider">Full Name</label>
+                        <div class="p-3 bg-light-subtle rounded-3 border fw-semibold">{{ current_user.full_name or 'Not Set' }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label small fw-semibold text-muted text-uppercase tracking-wider">Email Address</label>
+                        <div class="p-3 bg-light-subtle rounded-3 border font-monospace text-truncate">{{ current_user.email }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label small fw-semibold text-muted text-uppercase tracking-wider">Account Type</label>
+                        <div class="p-3 bg-light-subtle rounded-3 border fw-semibold d-flex align-items-center gap-2">
+                            {% if current_user.auth_provider == 'google' %}
+                                <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.3 9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.6h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.9z"/><path fill="#FBBC05" d="M5.6 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.9 7.3C.7 9.7 0 12.4 0 15.3c0 2.9.7 5.6 1.9 8l3.7-2.9z"/><path fill="#34A853" d="M12 23.5c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2.3-6.4-5.2L1.9 16.5C3.7 20.2 7.5 23.5 12 23.5z"/></svg> Google Account
+                            {% elif current_user.auth_provider == 'apple' %}
+                                <i class="bi bi-apple fs-5"></i> Apple ID
+                            {% else %}
+                                <i class="bi bi-envelope-check-fill text-primary"></i> Email & Password
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label small fw-semibold text-muted text-uppercase tracking-wider">Member Since</label>
+                        <div class="p-3 bg-light-subtle rounded-3 border font-monospace" id="memberSinceDetail">{{ current_user.created_at | format_member_since }}</div>
+                    </div>
+                </div>
+
+                <!-- Action Controls -->
+                <div class="d-flex flex-wrap gap-2 pt-3 border-top mb-4">
+                    <button type="button" class="btn btn-outline-primary rounded-pill px-4 fw-semibold" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                        <i class="bi bi-pencil me-1"></i> Edit Profile
+                    </button>
+                    {% if current_user.auth_provider != 'google' and current_user.auth_provider != 'apple' %}
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-semibold" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                        <i class="bi bi-key me-1"></i> Change Password
+                    </button>
+                    {% endif %}
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-semibold" id="logoutBtn" onclick="handleLogout()">
+                        <i class="bi bi-box-arrow-right me-1"></i> Logout
+                    </button>
+                </div>
+
+                <!-- Danger Zone Section -->
+                <div class="p-4 rounded-4 border border-danger border-opacity-25 bg-danger bg-opacity-10 mt-4">
+                    <h6 class="fw-bold text-danger mb-2"><i class="bi bi-exclamation-octagon-fill me-2"></i>Danger Zone</h6>
+                    <p class="text-muted small mb-3">Permanently remove your account and all associated data.</p>
+                    <div>
+                        <button type="button" class="btn btn-danger rounded-pill px-4 fw-bold hover-lift" data-bs-toggle="modal" data-bs-target="#deleteAccountModal">
+                            <i class="bi bi-trash3-fill me-1"></i> Delete Account
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card-solid border-0 rounded-4 shadow-lg p-4">
+            <div class="modal-header border-bottom border-secondary border-opacity-25 pb-3">
+                <h5 class="modal-title fw-bold text-primary"><i class="bi bi-person-gear me-2"></i>Edit Profile</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="edit-profile-form" onsubmit="handleEditProfileSubmit(event)">
+                <div class="modal-body py-4">
+                    <div class="mb-3">
+                        <label for="edit_full_name" class="form-label small fw-semibold text-muted text-uppercase">Full Name</label>
+                        <input type="text" class="form-control" id="edit_full_name" value="{{ current_user.full_name }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="edit_avatar_file" class="form-label small fw-semibold text-muted text-uppercase">Profile Photo</label>
+                        <input type="file" class="form-control" id="edit_avatar_file" accept="image/jpeg,image/png,image/webp" onchange="previewAvatarImage(event)">
+                        <div class="form-text small text-muted">Accepts JPG, PNG, WEBP (Max 5MB).</div>
+                    </div>
+
+                    <!-- Image Preview -->
+                    <div class="text-center my-3" id="avatar-preview-container" style="display: {{ 'block' if current_user.avatar_url else 'none' }};">
+                        <div class="small fw-semibold text-muted mb-2 text-uppercase">Image Preview</div>
+                        <img id="avatar-preview" src="{{ current_user.avatar_url or '' }}" alt="Avatar Preview" class="rounded-circle object-fit-cover shadow-sm border border-primary border-opacity-25" style="width: 90px; height: 90px;">
+                    </div>
+                </div>
+                <div class="modal-footer border-top border-secondary border-opacity-25 pt-3">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card-solid border-0 rounded-4 shadow-lg p-4">
+            <div class="modal-header border-bottom border-secondary border-opacity-25 pb-3">
+                <h5 class="modal-title fw-bold text-primary"><i class="bi bi-key-fill me-2"></i>Change Password</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="change-password-form" onsubmit="handleChangePasswordSubmit(event)">
+                <div class="modal-body py-4">
+                    <div class="mb-3">
+                        <label for="new_password" class="form-label small fw-semibold text-muted text-uppercase">New Password</label>
+                        <input type="password" class="form-control" id="new_password" placeholder="At least 8 characters" minlength="8" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirm_new_password" class="form-label small fw-semibold text-muted text-uppercase">Confirm New Password</label>
+                        <input type="password" class="form-control" id="confirm_new_password" placeholder="Re-enter new password" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-top border-secondary border-opacity-25 pt-3">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Custom APSTIN Delete Account Confirmation Modal -->
+<div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card-solid border border-danger border-opacity-25 rounded-4 shadow-lg p-4 text-center">
+            <div class="text-danger mb-3">
+                <i class="bi bi-exclamation-triangle-fill display-3"></i>
+            </div>
+            <h4 class="fw-bold mb-2 text-danger">Delete Account</h4>
+            <p class="text-muted leading-relaxed mb-3">
+                Are you sure you want to delete your account?
+            </p>
+            <div class="p-3 rounded-3 bg-danger bg-opacity-10 border border-danger border-opacity-25 text-start small text-muted mb-4">
+                <div class="fw-bold text-danger mb-2">This action will permanently delete:</div>
+                <ul class="mb-0 ps-3">
+                    <li>Your APSTIN account</li>
+                    <li>Your profile information</li>
+                    <li>Your solution history</li>
+                    <li>Your saved data</li>
+                </ul>
+            </div>
+            <div class="d-flex align-items-center justify-content-center gap-3">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4 py-2 fw-semibold" data-bs-dismiss="modal">
+                    Cancel
+                </button>
+                <button type="button" class="btn btn-danger rounded-pill px-4 py-2 fw-bold shadow-sm hover-lift" onclick="handleDeleteAccountSubmit()">
+                    <i class="bi bi-trash3-fill me-1"></i> Delete Account
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const rawCreatedAt = "{{ current_user.created_at or '' }}";
+        if (rawCreatedAt) {
+            try {
+                let s = rawCreatedAt.trim().replace(' ', 'T');
+                if (!s.endsWith('Z') && !s.includes('+') && !s.includes('-')) {
+                    s += 'Z';
+                }
+                const d = new Date(s);
+                if (!isNaN(d.getTime())) {
+                    const formatted = d.toLocaleDateString('en-GB', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric'
+                    });
+                    const dateEl = document.getElementById('memberSinceDate');
+                    const detailEl = document.getElementById('memberSinceDetail');
+                    if (dateEl) dateEl.innerText = formatted;
+                    if (detailEl) detailEl.innerText = formatted;
+                }
+            } catch(e) {
+                console.warn("Date format note:", e);
+            }
+        }
+    });
+</script>
+{% endblock %}

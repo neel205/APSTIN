@@ -1,37 +1,87 @@
-from utils.helpers import safe_parse
+import re
 import json
 import numpy as np
 import plotly.graph_objs as go
 import sympy as sp
+from utils.helpers import safe_parse
+
+def normalize_graph_expression(query: str) -> str:
+    """Extracts and normalizes the underlying plottable mathematical expression from user commands."""
+    if not query:
+        return ""
+    q = str(query).strip()
+
+    # Strip common wrapper functions: solve(...), factor(...), expand(...), diff(...), integrate(...), limit(...), plot(...), etc.
+    pattern = r'^(?:solve|factor|expand|diff|integrate|limit|simplify|evaluate|plot)\s*\((.*)\)$'
+    m = re.match(pattern, q, re.IGNORECASE)
+    if m:
+        inner = m.group(1).strip()
+        # Handle comma-separated parameters like limit(sin(x)/x, x, 0)
+        parts = []
+        depth = 0
+        curr = []
+        for char in inner:
+            if char in ('(', '['):
+                depth += 1
+            elif char in (')', ']'):
+                depth -= 1
+            if char == ',' and depth == 0:
+                parts.append(''.join(curr).strip())
+                curr = []
+            else:
+                curr.append(char)
+        if curr:
+            parts.append(''.join(curr).strip())
+        if parts:
+            q = parts[0]
+
+    # Replace square root symbols
+    q = q.replace('√', 'sqrt')
+
+    # Handle equation equals sign (=)
+    if '=' in q and 'Eq' not in q:
+        parts = q.split('=')
+        if len(parts) == 2:
+            left, right = parts[0].strip(), parts[1].strip()
+            if right.lower() in ('0', 'y'):
+                q = left
+            elif left.lower() in ('0', 'y'):
+                q = right
+            else:
+                q = f"({left}) - ({right})"
+
+    return q
 
 def generate_graph(query: str):
     """Generates an interactive Plotly graph for expressions containing a single variable."""
     try:
-        # Strip outer plot() if exists
-        if query.startswith('plot(') and query.endswith(')'):
-            query = query[5:-1]
-            
-        if '=' in query and 'Eq' not in query:
-            parts = query.split('=')
-            if len(parts) == 2:
-                query = parts[1].strip()
-                
+        norm_query = normalize_graph_expression(query)
+        if not norm_query:
+            return None
+
         # Split multiple expressions by comma
         from sympy.parsing.sympy_parser import parse_expr, standard_transformations, implicit_multiplication_application, convert_xor
         transformations = standard_transformations + (implicit_multiplication_application, convert_xor)
         
         exprs = []
-        if ',' in query:
+        if ',' in norm_query:
             try:
-                parsed = parse_expr(query, transformations=transformations)
+                parsed = parse_expr(norm_query, transformations=transformations)
                 if isinstance(parsed, tuple):
                     exprs = list(parsed)
                 else:
                     exprs = [parsed]
             except Exception:
-                exprs = [safe_parse(query)]
+                parsed_single = safe_parse(norm_query)
+                if parsed_single is not None:
+                    exprs = [parsed_single]
         else:
-            exprs = [safe_parse(query)]
+            parsed_single = safe_parse(norm_query)
+            if parsed_single is not None:
+                exprs = [parsed_single]
+
+        if not exprs:
+            return None
             
         colors = ['#2563EB', '#DC2626', '#16A34A', '#D97706', '#9333EA']
         fig = go.Figure()
@@ -97,7 +147,7 @@ def generate_graph(query: str):
             return None
             
         fig.update_layout(
-            title=f"Graph of {query}",
+            title=f"Graph of {norm_query}",
             xaxis_title=f"{common_var}",
             yaxis_title=f"f({common_var})",
             template='plotly_white',
@@ -108,6 +158,5 @@ def generate_graph(query: str):
         
         return json.dumps(fig.to_dict())
         
-    except Exception as e:
-        print(f"Graphing error: {e}")
+    except Exception:
         return None

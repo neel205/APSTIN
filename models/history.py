@@ -5,6 +5,7 @@ class History(db.Model):
     __tablename__ = 'history'
     
     id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.String(100), nullable=True)
     problem = db.Column(db.String(500), nullable=False)
     category = db.Column(db.String(50), nullable=True)
     answer = db.Column(db.Text, nullable=False)

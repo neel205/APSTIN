@@ -30,7 +30,10 @@ def parse_and_solve(query: str):
         elif any(kw in lower_query for kw in ['integrate', 'diff', 'limit', 'derivative', 'differentiate', 'integral']):
             res, cat = solve_calculus(query), "Calculus"
         elif any(kw in lower_query for kw in ['matrix', 'det', 'inv']) or '[[' in query:
+            from solver.matrices import format_matrix_expression_latex
             res, cat = solve_matrices(query), "Matrices"
+            if isinstance(res, dict) and not res.get('problem'):
+                res['problem'] = format_matrix_expression_latex(query)
         elif any(kw in lower_query for kw in ['sin', 'cos', 'tan', 'sec', 'csc', 'cot']):
             res, cat = solve_trigonometry(query), "Trigonometry"
         elif any(kw in lower_query for kw in ['mean', 'median', 'variance', 'std']):

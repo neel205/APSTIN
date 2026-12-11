@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account — APSTIN{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-7 col-sm-10">
+            <div class="glass-card-solid p-4 p-md-5 rounded-4 shadow-lg slide-up">
+                <div class="text-center mb-4">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <i class="bi bi-person-plus-fill fs-3"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1 text-primary">Create your APSTIN account</h3>
+                    <p class="text-muted small">Permanently save solutions, sync across devices, and unlock cloud history.</p>
+                </div>
+
+                <div id="register-error" class="alert alert-danger shadow-sm border-0 small py-2 px-3 mb-3" style="display: none;"></div>
+
+                <form id="register-form" onsubmit="handleRegisterSubmit(event)">
+                    <div class="mb-3">
+                        <label for="full_name" class="form-label small fw-semibold text-muted text-uppercase tracking-wider">Full Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-person"></i></span>
+                            <input type="text" class="form-control border-start-0" id="full_name" name="full_name" placeholder="John Doe" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label small fw-semibold text-muted text-uppercase tracking-wider">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
+                            <input type="email" class="form-control border-start-0" id="email" name="email" placeholder="name@example.com" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label small fw-semibold text-muted text-uppercase tracking-wider">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-lock"></i></span>
+                            <input type="password" class="form-control border-start-0 border-end-0" id="password" name="password" placeholder="At least 8 characters" minlength="8" required oninput="updatePasswordStrength(this.value)">
+                            <button type="button" class="btn btn-outline-secondary border-start-0 text-muted" onclick="togglePasswordVisibility('password', this)" title="Show/Hide Password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+
+                        <!-- Live Password Strength Progress Bar -->
+                        <div class="mt-2" id="strength-container" style="display: none;">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="small text-muted fw-semibold">Password Strength:</span>
+                                <span class="badge bg-secondary font-monospace" id="strength-label">Too Short</span>
+                            </div>
+                            <div class="progress" style="height: 6px; background-color: rgba(255,255,255,0.1);">
+                                <div class="progress-bar transition-all" id="strength-bar" role="progressbar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Requirements Checklist -->
+                        <div class="mt-2 p-2.5 rounded-3 bg-light-subtle border small">
+                            <div class="fw-semibold text-muted mb-1" style="font-size: 11px; text-transform: uppercase;">Requirements:</div>
+                            <div class="d-flex flex-column gap-1" style="font-size: 12px;">
+                                <div id="req-length" class="text-muted"><i class="bi bi-circle me-1"></i> At least 8 characters</div>
+                                <div id="req-uppercase" class="text-muted"><i class="bi bi-circle me-1"></i> One uppercase letter (A-Z)</div>
+                                <div id="req-lowercase" class="text-muted"><i class="bi bi-circle me-1"></i> One lowercase letter (a-z)</div>
+                                <div id="req-number" class="text-muted"><i class="bi bi-circle me-1"></i> One number (0-9)</div>
+                                <div id="req-special" class="text-muted"><i class="bi bi-circle me-1"></i> One special character (!@#$%^&*)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="confirm_password" class="form-label small fw-semibold text-muted text-uppercase tracking-wider">Confirm Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-shield-check"></i></span>
+                            <input type="password" class="form-control border-start-0 border-end-0" id="confirm_password" name="confirm_password" placeholder="Re-enter password" required>
+                            <button type="button" class="btn btn-outline-secondary border-start-0 text-muted" onclick="togglePasswordVisibility('confirm_password', this)" title="Show/Hide Password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="register-btn" class="btn btn-primary w-100 py-2.5 rounded-pill fw-bold shadow-sm hover-lift mb-3">
+                        <i class="bi bi-person-check-fill me-2"></i> Create Account
+                    </button>
+                </form>
+
+                <div class="d-flex align-items-center my-4">
+                    <hr class="flex-grow-1 border-secondary opacity-25 m-0">
+                    <span class="px-3 small text-muted font-monospace text-uppercase">OR</span>
+                    <hr class="flex-grow-1 border-secondary opacity-25 m-0">
+                </div>
+
+                <div class="d-flex flex-column gap-2 mb-4">
+                    <button type="button" class="btn btn-outline-secondary w-100 py-2 rounded-pill d-flex align-items-center justify-content-center gap-2 fw-semibold hover-lift" onclick="handleSocialAuth('google')">
+                        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.3 9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.6h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.9z"/><path fill="#FBBC05" d="M5.6 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.9 7.3C.7 9.7 0 12.4 0 15.3c0 2.9.7 5.6 1.9 8l3.7-2.9z"/><path fill="#34A853" d="M12 23.5c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2.3-6.4-5.2L1.9 16.5C3.7 20.2 7.5 23.5 12 23.5z"/></svg>
+                        Continue with Google
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary w-100 py-2 rounded-pill d-flex align-items-center justify-content-center gap-2 fw-semibold hover-lift" onclick="handleSocialAuth('apple')">
+                        <i class="bi bi-apple fs-5"></i>
+                        Continue with Apple
+                    </button>
+                </div>
+
+                <div class="text-center small text-muted">
+                    Already have an account? <a href="{{ url_for('auth.login') }}" class="text-primary fw-semibold text-decoration-none">Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

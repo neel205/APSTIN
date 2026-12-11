@@ -3,6 +3,26 @@
 
 {% block content %}
 <div class="container py-4 fade-in">
+    {% if not is_authenticated %}
+    <div class="glass-card-solid p-5 rounded-4 shadow-lg text-center my-5 slide-up mx-auto" style="max-width: 580px;">
+        <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+            <i class="bi bi-lock-fill display-4"></i>
+        </div>
+        <h3 class="fw-bold mb-2 text-primary">🔒 Sign in required</h3>
+        <p class="text-muted leading-relaxed mb-4">
+            Your solution history is available only for registered APSTIN users.<br>
+            <span class="small text-muted">Create an account to permanently save and access your solutions.</span>
+        </p>
+        <div class="d-flex align-items-center justify-content-center gap-3">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold">
+                Login
+            </a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm hover-lift">
+                Create Account
+            </a>
+        </div>
+    </div>
+    {% else %}
     <!-- Statistics Dashboard -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h3 class="fw-bold m-0"><i class="bi bi-bar-chart-fill text-primary me-2"></i> Analytics Dashboard</h3>
@@ -26,6 +46,7 @@
             </div>
             <select id="categoryFilter" class="form-select" style="max-width: 180px;">
                 <option value="all">All Categories</option>
+                <option value="__favorites__">⭐ Favorites Only</option>
                 <option value="Algebra">Algebra</option>
                 <option value="Arithmetic">Arithmetic</option>
                 <option value="Calculus">Calculus</option>
@@ -54,6 +75,7 @@
             <span class="small">Loading solution history...</span>
         </div>
     </div>
+    {% endif %}
 </div>
 {% endblock %}
 
@@ -61,6 +83,8 @@
 <script src="{{ url_for('static', filename='js/api.js') }}"></script>
 <script>
     let globalHistory = [];
+    const activeFavoriteRequests = new Set();
+    const currentUserId = "{{ user.id if user else '' }}";
     
     document.addEventListener('DOMContentLoaded', () => {
         loadStats();
@@ -144,13 +168,37 @@
         });
     }
 
+    function sortHistoryList(list) {
+        if (!list || !Array.isArray(list)) return [];
+        return list.slice().sort((a, b) => {
+            const aFav = Boolean(a.is_favorite) ? 1 : 0;
+            const bFav = Boolean(b.is_favorite) ? 1 : 0;
+            if (aFav !== bFav) {
+                return bFav - aFav; // 1 (starred) comes before 0 (unstarred)
+            }
+            const aDate = parseUTCDate(a.created_at);
+            const bDate = parseUTCDate(b.created_at);
+            const aTime = aDate ? aDate.getTime() : 0;
+            const bTime = bDate ? bDate.getTime() : 0;
+            if (bTime !== aTime) {
+                return bTime - aTime; // newest first
+            }
+            return String(b.id || '').localeCompare(String(a.id || ''));
+        });
+    }
+
     async function loadHistory() {
         const container = document.getElementById('history-container');
         try {
             const res = await fetch('/api/history');
             if (!res.ok) throw new Error("Failed to load history endpoint");
             const data = await res.json();
-            globalHistory = data.history || [];
+            const rawHistory = data.history || [];
+            // Normalize is_favorite as strict boolean
+            rawHistory.forEach(item => {
+                item.is_favorite = Boolean(item.is_favorite);
+            });
+            globalHistory = sortHistoryList(rawHistory);
             renderHistory();
         } catch (e) {
             console.error("Error loading history:", e);
@@ -218,22 +266,33 @@
         let filtered = globalHistory.filter(item => {
             const matchesSearch = (item.problem && item.problem.toLowerCase().includes(search)) || 
                                   (item.answer && item.answer.toLowerCase().includes(search));
-            const matchesCat = filter === 'all' || item.category === filter;
+            let matchesCat = true;
+            if (filter === '__favorites__') {
+                matchesCat = Boolean(item.is_favorite);
+            } else if (filter !== 'all') {
+                matchesCat = item.category === filter;
+            }
             return matchesSearch && matchesCat;
         });
+
+        // Ensure filtered items are sorted: Starred first (newest to oldest), then unstarred (newest to oldest)
+        filtered = sortHistoryList(filtered);
         
         if (filtered.length === 0) {
+            const emptyMsg = filter === '__favorites__'
+                ? "No favorite solutions found. Click the star ⭐ on any solution to save it as a favorite."
+                : "No history records found. Try solving a mathematical expression on the Solution page.";
             container.innerHTML = `
                 <div class="text-center py-5 text-muted d-flex flex-column justify-content-center h-100 fade-in glass-card">
-                    <i class="bi bi-inbox fs-1 mb-3 opacity-25"></i>
-                    <h5 class="fw-bold">No history records found.</h5>
-                    <p class="small text-muted">Try solving a mathematical expression on the Solution page.</p>
+                    <i class="bi ${filter === '__favorites__' ? 'bi-star' : 'bi-inbox'} fs-1 mb-3 opacity-25"></i>
+                    <h5 class="fw-bold">${filter === '__favorites__' ? 'No Favorites Saved' : 'No history records found.'}</h5>
+                    <p class="small text-muted">${emptyMsg}</p>
                 </div>
             `;
             return;
         }
         
-        // Group by Date
+        // Group by Date while maintaining favorite-first order within each date group
         const grouped = {};
         filtered.forEach(item => {
             const label = getRelativeDateLabel(item.created_at);
@@ -247,16 +306,21 @@
         
         labelsToRender.forEach(label => {
             if (grouped[label] && grouped[label].length > 0) {
+                // Ensure items within each date group are strictly sorted: starred first, newest to oldest
+                const groupItems = sortHistoryList(grouped[label]);
+
                 html += `<h6 class="fw-bold text-muted text-uppercase tracking-wider fs-7 mt-4 mb-3 ps-2 border-start border-primary border-3">${label}</h6>`;
                 html += `<div class="d-flex flex-column gap-3">`;
                 
-                grouped[label].forEach((item, idx) => {
+                groupItems.forEach((item, idx) => {
                     let time = '';
                     const d = parseUTCDate(item.created_at);
                     if (d) {
                         time = formatISTTime(d);
                     }
-                    const starClass = item.is_favorite ? 'bi-star-fill text-warning' : 'bi-star text-muted';
+                    const isFav = Boolean(item.is_favorite);
+                    const starClass = isFav ? 'bi-star-fill text-warning' : 'bi-star text-muted';
+                    const itemIdStr = escapeHtml(String(item.id));
                     
                     html += `
                         <div class="glass-card p-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between slide-up" style="animation-delay: ${idx * 0.04}s">
@@ -275,13 +339,26 @@
                             </div>
                             
                             <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                                <button onclick="toggleFavoriteUI(${item.id})" class="btn btn-sm btn-light border-0 shadow-sm rounded-circle" style="width:35px; height:35px;" title="Favorite">
+                                <button type="button"
+                                        class="btn btn-sm btn-light border-0 shadow-sm rounded-circle favorite-btn"
+                                        data-solution-id="${itemIdStr}"
+                                        data-is-favorite="${isFav}"
+                                        onclick="handleFavoriteClick(this, '${itemIdStr}')"
+                                        style="width:35px; height:35px;"
+                                        title="${isFav ? 'Remove from favorites' : 'Add to favorites'}"
+                                        aria-label="Toggle Favorite">
                                     <i class="bi ${starClass}"></i>
+                                </button>
+                                <button type="button" onclick="exportHistoryWord(this, '${itemIdStr}')" class="btn btn-sm btn-outline-primary shadow-sm rounded-pill px-3 history-word-btn" title="Export Word Report">
+                                    <i class="bi bi-file-earmark-word me-1"></i> Word
+                                </button>
+                                <button type="button" onclick="exportHistoryPDF(this, '${itemIdStr}')" class="btn btn-sm btn-outline-danger shadow-sm rounded-pill px-3 history-pdf-btn" title="Export PDF Report">
+                                    <i class="bi bi-file-earmark-pdf me-1"></i> PDF
                                 </button>
                                 <a href="/dashboard?q=${encodeURIComponent(item.problem)}" class="btn btn-sm btn-primary shadow-sm rounded-pill px-3">
                                     Open <i class="bi bi-arrow-right ms-1"></i>
                                 </a>
-                                <button onclick="deleteHistoryUI(${item.id})" class="btn btn-sm btn-outline-danger shadow-sm rounded-circle" style="width:35px; height:35px;" title="Delete">
+                                <button onclick="deleteHistoryUI('${itemIdStr}')" class="btn btn-sm btn-outline-danger shadow-sm rounded-circle" style="width:35px; height:35px;" title="Delete">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </div>
@@ -298,12 +375,86 @@
         }
     }
     
-    async function toggleFavoriteUI(id) {
+    async function handleFavoriteClick(btn, solutionId) {
+        if (!solutionId || (typeof solutionId !== 'string' && typeof solutionId !== 'number')) {
+            console.error("Invalid solution ID for favorite:", solutionId);
+            if (typeof showToast === 'function') showToast("Unable to update favorite. Invalid record.", "error");
+            return;
+        }
+
+        const solIdStr = String(solutionId).trim();
+        if (activeFavoriteRequests.has(solIdStr)) {
+            console.log("Favorite request currently in-flight for:", solIdStr);
+            return;
+        }
+
+        const currentItem = globalHistory.find(h => String(h.id) === solIdStr);
+        const currentFavorite = currentItem ? Boolean(currentItem.is_favorite) : (btn && btn.getAttribute('data-is-favorite') === 'true');
+        const newFavorite = !currentFavorite;
+
+        console.log("Favorite solution ID:", solIdStr);
+        console.log("Authenticated user:", currentUserId || "session_authenticated");
+        console.log("Current favorite:", currentFavorite);
+        console.log("New favorite:", newFavorite);
+
+        // Lock button during processing to prevent rapid duplicate race conditions
+        activeFavoriteRequests.add(solIdStr);
+        if (btn) {
+            btn.disabled = true;
+            btn.style.opacity = '0.6';
+        }
+
         try {
-            await toggleFavorite(id);
-            loadHistory(); 
-            loadStats();
-        } catch(e) { console.error(e); }
+            const res = await fetch(`/api/history/${encodeURIComponent(solIdStr)}/favorite`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+
+            if (!res.ok) {
+                const errData = await res.json().catch(() => ({}));
+                throw new Error(errData.error || `Server status ${res.status}`);
+            }
+
+            const data = await res.json();
+            if (data && data.success && data.is_favorite !== undefined) {
+                const confirmedFavorite = Boolean(data.is_favorite);
+
+                // Update in-memory record
+                if (currentItem) {
+                    currentItem.is_favorite = confirmedFavorite;
+                }
+
+                // Re-sort globalHistory so the starred item immediately moves to the top
+                globalHistory = sortHistoryList(globalHistory);
+
+                // Immediately re-render history so the card jumps to the top / proper position
+                renderHistory();
+
+                // Display dedicated notification message
+                const msg = confirmedFavorite ? "Added to favorites." : "Removed from favorites.";
+                if (typeof showToast === 'function') {
+                    showToast(msg, confirmedFavorite ? "success" : "info");
+                }
+
+                // Update analytics counters
+                if (typeof loadStats === 'function') {
+                    loadStats();
+                }
+            } else {
+                throw new Error("Invalid response format from server");
+            }
+        } catch (err) {
+            console.error("Favorite toggle error:", err);
+            if (typeof showToast === 'function') {
+                showToast("Unable to update favorite. Please try again.", "error");
+            }
+        } finally {
+            activeFavoriteRequests.delete(solIdStr);
+            if (btn) {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            }
+        }
     }
 
     async function deleteHistoryUI(id) {
@@ -317,7 +468,7 @@
         if (!confirmed) return;
 
         try {
-            const res = await fetch(`/api/history/${id}`, { method: 'DELETE' });
+            const res = await fetch(`/api/history/${encodeURIComponent(String(id))}`, { method: 'DELETE' });
             if (res.ok) {
                 showToast("History item deleted successfully.", "success");
                 loadHistory();

@@ -10,7 +10,8 @@
                 <h6 class="fw-bold mb-4 text-muted text-uppercase tracking-wider fs-7">Workspace</h6>
                 <form id="solve-form">
                     <div class="mb-3 position-relative">
-                        <textarea class="form-control" id="math-input" rows="4" placeholder="Enter problem here... e.g. integrate(x^2)" required></textarea>
+                        <textarea class="form-control" id="math-input" rows="4"
+                            placeholder="Enter problem here... e.g. integrate(x^2)" required></textarea>
                     </div>
                     <button type="submit" class="btn btn-primary w-100 btn-ripple shadow-sm fw-bold" id="solve-btn">
                         <i class="bi bi-stars me-1"></i> Analyze & Solve
@@ -19,44 +20,60 @@
                 {% include 'components/math_keyboard.html' %}
 
                 <hr class="my-4 border opacity-50">
-                
+
                 <h6 class="fw-bold text-muted mb-3 text-uppercase fs-7">Templates</h6>
                 <div class="accordion accordion-flush" id="examplesAccordion">
                     <div class="accordion-item bg-transparent">
-                        <h2 class="accordion-header"><button class="accordion-button collapsed bg-transparent text-muted py-2" type="button" data-bs-toggle="collapse" data-bs-target="#ex-arith">Arithmetic</button></h2>
+                        <h2 class="accordion-header"><button
+                                class="accordion-button collapsed bg-transparent text-muted py-2" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#ex-arith">Arithmetic</button></h2>
                         <div id="ex-arith" class="accordion-collapse collapse" data-bs-parent="#examplesAccordion">
                             <div class="accordion-body px-0 pt-1">
-                                <button class="badge-tag ex-btn mb-1 w-100 text-start" data-q="125 * 48">125 × 48</button>
+                                <button class="badge-tag ex-btn mb-1 w-100 text-start" data-q="125 * 48">125 ×
+                                    48</button>
                                 <button class="badge-tag ex-btn mb-1 w-100 text-start" data-q="36 / 9">36 ÷ 9</button>
                                 <button class="badge-tag ex-btn mb-1 w-100 text-start" data-q="75%">75%</button>
                             </div>
                         </div>
                     </div>
                     <div class="accordion-item bg-transparent">
-                        <h2 class="accordion-header"><button class="accordion-button collapsed bg-transparent text-muted py-2" type="button" data-bs-toggle="collapse" data-bs-target="#ex-alg">Algebra</button></h2>
+                        <h2 class="accordion-header"><button
+                                class="accordion-button collapsed bg-transparent text-muted py-2" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#ex-alg">Algebra</button></h2>
                         <div id="ex-alg" class="accordion-collapse collapse" data-bs-parent="#examplesAccordion">
                             <div class="accordion-body px-0 pt-1">
-                                <button class="badge-tag ex-btn mb-1 w-100 text-start" data-q="solve(x^2+5x+6=0)">solve(x²+5x+6=0)</button>
-                                <button class="badge-tag ex-btn mb-1 w-100 text-start" data-q="factor(x^2-9)">factor(x²−9)</button>
-                                <button class="badge-tag ex-btn mb-1 w-100 text-start" data-q="expand((x+2)^2)">expand((x+2)²)</button>
+                                <button class="badge-tag ex-btn mb-1 w-100 text-start"
+                                    data-q="solve(x^2+5x+6=0)">solve(x²+5x+6=0)</button>
+                                <button class="badge-tag ex-btn mb-1 w-100 text-start"
+                                    data-q="factor(x^2-9)">factor(x²−9)</button>
+                                <button class="badge-tag ex-btn mb-1 w-100 text-start"
+                                    data-q="expand((x+2)^2)">expand((x+2)²)</button>
                             </div>
                         </div>
                     </div>
                     <div class="accordion-item bg-transparent">
-                        <h2 class="accordion-header"><button class="accordion-button collapsed bg-transparent text-muted py-2" type="button" data-bs-toggle="collapse" data-bs-target="#ex-calc">Calculus</button></h2>
+                        <h2 class="accordion-header"><button
+                                class="accordion-button collapsed bg-transparent text-muted py-2" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#ex-calc">Calculus</button></h2>
                         <div id="ex-calc" class="accordion-collapse collapse" data-bs-parent="#examplesAccordion">
                             <div class="accordion-body px-0 pt-1">
-                                <button class="badge-tag ex-btn mb-1 w-100 text-start" data-q="integrate(sin(x))">integrate(sin(x))</button>
-                                <button class="badge-tag ex-btn mb-1 w-100 text-start" data-q="diff(x^3)">diff(x³)</button>
-                                <button class="badge-tag ex-btn mb-1 w-100 text-start" data-q="limit(sin(x)/x,x,0)">limit(sin(x)/x,x,0)</button>
+                                <button class="badge-tag ex-btn mb-1 w-100 text-start"
+                                    data-q="integrate(sin(x))">integrate(sin(x))</button>
+                                <button class="badge-tag ex-btn mb-1 w-100 text-start"
+                                    data-q="diff(x^3)">diff(x³)</button>
+                                <button class="badge-tag ex-btn mb-1 w-100 text-start"
+                                    data-q="limit(sin(x)/x,x,0)">limit(sin(x)/x,x,0)</button>
                             </div>
                         </div>
                     </div>
                     <div class="accordion-item bg-transparent">
-                        <h2 class="accordion-header"><button class="accordion-button collapsed bg-transparent text-muted py-2" type="button" data-bs-toggle="collapse" data-bs-target="#ex-mat">Matrices</button></h2>
+                        <h2 class="accordion-header"><button
+                                class="accordion-button collapsed bg-transparent text-muted py-2" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#ex-mat">Matrices</button></h2>
                         <div id="ex-mat" class="accordion-collapse collapse" data-bs-parent="#examplesAccordion">
                             <div class="accordion-body px-0 pt-1">
-                                <button class="badge-tag ex-btn mb-1 w-100 text-start" data-q="Matrix([[1,2],[3,4]])">Matrix([[1,2],[3,4]])</button>
+                                <button class="badge-tag ex-btn mb-1 w-100 text-start"
+                                    data-q="Matrix([[1,2],[3,4]])">Matrix([[1,2],[3,4]])</button>
                             </div>
                         </div>
                     </div>
@@ -64,7 +81,8 @@
 
                 <hr class="my-4 border opacity-50">
                 <div class="text-center">
-                    <a href="{{ url_for('main.history') }}" class="btn btn-outline-primary btn-sm w-100 hover-lift rounded-pill">
+                    <a href="{{ url_for('main.history') }}"
+                        class="btn btn-outline-primary btn-sm w-100 hover-lift rounded-pill">
                         <i class="bi bi-clock-history me-1"></i> Full History
                     </a>
                 </div>
@@ -74,40 +92,53 @@
         <!-- Main Panel: Solution & Visualization below it -->
         <div class="col-lg-8 col-md-12">
             <!-- Solution Card -->
-            <div class="glass-card p-4 position-relative slide-up mb-4" id="print-area" style="animation-delay: 0.2s; min-height: 350px;">
+            <div class="glass-card p-4 position-relative slide-up mb-4" id="print-area"
+                style="animation-delay: 0.2s; min-height: 350px;">
                 <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
                     <h6 class="fw-bold mb-0 text-muted text-uppercase tracking-wider fs-7">Synthesis</h6>
-                    <div class="no-print">
-                        <button class="btn btn-sm btn-outline-primary me-2 hover-lift" id="copy-btn" style="display:none;" onclick="copySolution()" title="Copy Result"><i class="bi bi-clipboard me-1"></i> Copy</button>
-                        <button class="btn btn-sm btn-outline-danger hover-lift" id="pdf-btn" style="display:none;" onclick="exportPDF()" title="Export PDF Report"><i class="bi bi-file-earmark-pdf me-1"></i> PDF Report</button>
+                    <div class="no-print d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-primary hover-lift" id="copy-btn" style="display:none;"
+                            onclick="copySolution()" title="Copy Result"><i class="bi bi-clipboard me-1"></i>
+                            Copy</button>
+                        <button class="btn btn-sm btn-outline-primary hover-lift" id="word-btn" style="display:none;"
+                            onclick="exportWord()" title="Export Word Report"><i
+                                class="bi bi-file-earmark-word me-1"></i> Word Report</button>
+                        <button class="btn btn-sm btn-outline-danger hover-lift" id="pdf-btn" style="display:none;"
+                            onclick="exportPDF()" title="Export PDF Report"><i class="bi bi-file-earmark-pdf me-1"></i>
+                            PDF Report</button>
                     </div>
                 </div>
-                
+
                 <!-- Loading State -->
                 <div id="loading-spinner" class="mt-4" style="display:none;">
-                    <div id="loading-text" class="text-accent font-monospace small mb-4 fw-bold"><i class="bi bi-cpu-fill me-2 spinner-border spinner-border-sm" role="status"></i> <span id="loading-step">Analyzing Expression...</span></div>
+                    <div id="loading-text" class="text-accent font-monospace small mb-4 fw-bold"><i
+                            class="bi bi-cpu-fill me-2 spinner-border spinner-border-sm" role="status"></i> <span
+                            id="loading-step">Analyzing Expression...</span></div>
                     <div class="skeleton" style="width: 30%;"></div>
                     <div class="skeleton mb-4" style="width: 70%; height: 60px;"></div>
                     <div class="skeleton" style="width: 100%;"></div>
                     <div class="skeleton" style="width: 80%;"></div>
                     <div class="skeleton" style="width: 90%;"></div>
                 </div>
-                
+
                 <!-- Error State -->
                 <div id="error-box" class="alert alert-danger shadow-sm border-0" style="display:none;"></div>
-                
+
                 <!-- Solution Container -->
                 <div id="solution-container" style="display:none;" class="fade-in">
                     <div class="mb-4 text-center">
-                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary mb-3 px-3 py-1 rounded-pill" id="sol-category"></span>
+                        <span
+                            class="badge bg-primary bg-opacity-10 text-primary border border-primary mb-3 px-3 py-1 rounded-pill"
+                            id="sol-category"></span>
                         <div class="fs-3 math-display fw-bold text-gradient" id="sol-problem"></div>
                     </div>
-                    
+
                     <!-- AI Explanation Panel (Collapsible) -->
                     <div class="accordion mb-4 shadow-sm" id="aiAccordion">
                         <div class="accordion-item">
                             <h2 class="accordion-header">
-                                <button class="accordion-button collapsed fw-bold font-monospace small text-accent" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAI">
+                                <button class="accordion-button collapsed fw-bold font-monospace small text-accent"
+                                    type="button" data-bs-toggle="collapse" data-bs-target="#collapseAI">
                                     <i class="bi bi-cpu-fill me-2"></i> AI INSIGHTS
                                 </button>
                             </h2>
@@ -115,27 +146,33 @@
                                 <div class="accordion-body bg-light-subtle rounded-bottom">
                                     <div class="row g-4 small">
                                         <div class="col-sm-12">
-                                            <p class="mb-1 fw-bold text-muted text-uppercase fs-8 tracking-wider">Formula Used</p>
+                                            <p class="mb-1 fw-bold text-muted text-uppercase fs-8 tracking-wider">
+                                                Formula Used</p>
                                             <p id="ai-formula" class="mb-0 text-primary font-monospace"></p>
                                         </div>
                                         <div class="col-sm-6">
-                                            <p class="mb-1 fw-bold text-muted text-uppercase fs-8 tracking-wider">Why it applies</p>
+                                            <p class="mb-1 fw-bold text-muted text-uppercase fs-8 tracking-wider">Why it
+                                                applies</p>
                                             <p id="ai-why" class="mb-0"></p>
                                         </div>
                                         <div class="col-sm-6">
-                                            <p class="mb-1 fw-bold text-muted text-uppercase fs-8 tracking-wider">Alternative Formulas</p>
+                                            <p class="mb-1 fw-bold text-muted text-uppercase fs-8 tracking-wider">
+                                                Alternative Formulas</p>
                                             <p id="ai-alt" class="mb-0 text-muted"></p>
                                         </div>
                                         <div class="col-sm-6">
-                                            <p class="mb-1 fw-bold text-muted text-uppercase fs-8 tracking-wider">Mathematical Properties</p>
+                                            <p class="mb-1 fw-bold text-muted text-uppercase fs-8 tracking-wider">
+                                                Mathematical Properties</p>
                                             <p id="ai-props" class="mb-0 text-info"></p>
                                         </div>
                                         <div class="col-sm-6">
-                                            <p class="mb-1 fw-bold text-muted text-uppercase fs-8 tracking-wider">Practical Applications</p>
+                                            <p class="mb-1 fw-bold text-muted text-uppercase fs-8 tracking-wider">
+                                                Practical Applications</p>
                                             <p id="ai-practical" class="mb-0 text-success"></p>
                                         </div>
                                         <div class="col-sm-12">
-                                            <p class="mb-1 fw-bold text-muted text-uppercase fs-8 tracking-wider">Formula Explanation</p>
+                                            <p class="mb-1 fw-bold text-muted text-uppercase fs-8 tracking-wider">
+                                                Formula Explanation</p>
                                             <p id="ai-expl" class="mb-0 text-warning"></p>
                                         </div>
                                     </div>
@@ -146,10 +183,12 @@
 
                     <!-- Steps -->
                     <div class="mt-4 mb-4" id="sol-steps"></div>
-                    
+
                     <!-- Final Answer -->
-                    <div class="glass-card-solid p-4 mt-4 border border-success border-opacity-25 position-relative overflow-hidden" style="background: rgba(63, 185, 80, 0.05);">
-                        <strong class="text-success text-uppercase fs-8 tracking-wider d-block mb-3"><i class="bi bi-check2-all me-2"></i>Final Result</strong>
+                    <div class="glass-card-solid p-4 mt-4 border border-success border-opacity-25 position-relative overflow-hidden"
+                        style="background: rgba(63, 185, 80, 0.05);">
+                        <strong class="text-success text-uppercase fs-8 tracking-wider d-block mb-3"><i
+                                class="bi bi-check2-all me-2"></i>Final Result</strong>
                         <div class="fs-2 math-display fw-bold text-center" id="sol-answer"></div>
                     </div>
                 </div>
@@ -158,8 +197,9 @@
             <!-- Visualization (Graph) Section directly below the solution -->
             <div class="glass-card p-4 slide-up" style="animation-delay: 0.3s;">
                 <h6 class="fw-bold mb-4 text-muted text-uppercase tracking-wider fs-7">Visualization</h6>
-                
-                <div id="graph-container" class="w-100 rounded overflow-hidden border" style="min-height: 350px; background: var(--bg-primary);">
+
+                <div id="graph-container" class="w-100 rounded overflow-hidden border"
+                    style="min-height: 350px; background: var(--bg-primary);">
                     <div class="text-center py-5 text-muted h-100 d-flex flex-column justify-content-center">
                         <i class="bi bi-bar-chart-steps fs-1 opacity-25 mb-2"></i>
                         <p class="small font-monospace">Graph plot area</p>

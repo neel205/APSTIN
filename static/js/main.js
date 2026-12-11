@@ -49,75 +49,8 @@ document.addEventListener("DOMContentLoaded", function() {
             const input = document.getElementById('math-input');
             if(input) { input.value = ''; input.focus(); }
         }
-        // Esc: Close Dialog/Tutor
-        if (e.key === 'Escape') {
-            const tutor = document.getElementById('aiTutorPanel');
-            if(tutor && tutor.style.display === 'flex') {
-                tutor.style.display = 'none';
-            }
-        }
     });
-
-    // Bind tutor pills
-    document.querySelectorAll('.tutor-pill').forEach(pill => {
-        pill.addEventListener('click', (e) => {
-            sendTutorMessage(e.target.innerText);
-        });
-    });
-    
-    const tutorInput = document.getElementById('tutorInput');
-    if(tutorInput) {
-        tutorInput.addEventListener('keypress', (e) => {
-            if(e.key === 'Enter') sendTutorMessage();
-        });
-    }
 });
-
-// Floating AI Tutor Logic
-window.toggleTutor = function() {
-    const panel = document.getElementById('aiTutorPanel');
-    if(!panel) return;
-    if(panel.style.display === 'flex') {
-        panel.style.display = 'none';
-    } else {
-        panel.style.display = 'flex';
-        document.getElementById('tutorInput').focus();
-    }
-};
-
-window.sendTutorMessage = function(text) {
-    const input = document.getElementById('tutorInput');
-    if(!input) return;
-    const msg = text || input.value.trim();
-    if(!msg) return;
-    
-    input.value = '';
-    
-    const container = document.getElementById('tutorMessages');
-    
-    // User message
-    container.innerHTML += `
-        <div class="bg-secondary bg-opacity-25 text-primary p-2 rounded-3 mb-2" style="align-self: flex-end; max-width: 85%;">
-            <p class="mb-0 small fw-medium">${msg}</p>
-        </div>
-    `;
-    container.scrollTop = container.scrollHeight;
-    
-    // Simulated AI response
-    setTimeout(() => {
-        let response = "I'm currently running in offline rule-based mode. I can help you interpret the AI Insights panel on the left!";
-        if(msg.toLowerCase().includes("step")) response = "Take a look at the Step-by-Step section. We typically break down the problem by first identifying the mathematical category, then applying the core formula, and simplifying.";
-        if(msg.toLowerCase().includes("10")) response = "Imagine you have a puzzle. The formula is the key that unlocks it! The 'Why it applies' section explains why we chose that specific key.";
-        if(msg.toLowerCase().includes("method")) response = "Check the 'Alternative Formulas' section in the AI Insights panel! Often you can use graphical methods or different coordinate systems.";
-        
-        container.innerHTML += `
-            <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-3 mb-2" style="align-self: flex-start; max-width: 85%;">
-                <p class="mb-0 small">${response}</p>
-            </div>
-        `;
-        container.scrollTop = container.scrollHeight;
-    }, 600);
-};
 
 // Input Suggestions Logic
 const mathSuggestions = [
@@ -271,19 +204,35 @@ window.showConfirmModal = function(options = {}) {
     });
 };
 
-// Global Top-Right Stacked Toast Notification Utility
-window.showToast = function(msgOrTitle, msgOrType, typeOrDuration) {
-    let message = msgOrTitle;
-    let type = 'success';
-    let duration = 4000;
+// Global Reusable APSTIN Popup Notification System
+window.showNotification = function(message, type = 'info', duration = null) {
+    if (!message) return;
 
-    if (typeof msgOrType === 'string' && (msgOrType === 'success' || msgOrType === 'danger' || msgOrType === 'error' || msgOrType === 'warning' || msgOrType === 'info' || msgOrType === 'primary')) {
-        type = msgOrType;
-        if (typeof typeOrDuration === 'number') duration = typeOrDuration;
-    } else if (typeof msgOrType === 'string') {
-        message = msgOrType;
-        if (typeof typeOrDuration === 'string') type = typeOrDuration;
+    // Normalize type string
+    const normalizedType = String(type).toLowerCase().trim();
+    let toastType = 'info';
+    let iconClass = 'bi-info-circle-fill text-info';
+    let defaultDuration = 4000;
+
+    if (normalizedType === 'success') {
+        toastType = 'success';
+        iconClass = 'bi-check-circle-fill text-success';
+        defaultDuration = 4000;
+    } else if (normalizedType === 'error' || normalizedType === 'danger') {
+        toastType = 'error';
+        iconClass = 'bi-x-circle-fill text-danger';
+        defaultDuration = 6000;
+    } else if (normalizedType === 'warning') {
+        toastType = 'warning';
+        iconClass = 'bi-exclamation-triangle-fill text-warning';
+        defaultDuration = 6000;
+    } else if (normalizedType === 'info' || normalizedType === 'primary') {
+        toastType = 'info';
+        iconClass = 'bi-info-circle-fill text-info';
+        defaultDuration = 4000;
     }
+
+    const finalDuration = typeof duration === 'number' ? duration : defaultDuration;
 
     let container = document.getElementById('apstinToastContainer');
     if (!container) {
@@ -294,34 +243,29 @@ window.showToast = function(msgOrTitle, msgOrType, typeOrDuration) {
     }
 
     const toast = document.createElement('div');
-    toast.className = `apstin-toast-item toast-${type}`;
-
-    let iconClass = 'bi-check-circle-fill text-success';
-    if (type === 'danger' || type === 'error') {
-        iconClass = 'bi-exclamation-triangle-fill text-danger';
-    } else if (type === 'warning') {
-        iconClass = 'bi-exclamation-circle-fill text-warning';
-    } else if (type === 'info' || type === 'primary') {
-        iconClass = 'bi-info-circle-fill text-info';
-    }
+    toast.className = `apstin-toast-item toast-${toastType}`;
 
     toast.innerHTML = `
-        <div class="d-flex align-items-center gap-2 overflow-hidden">
+        <div class="d-flex align-items-center gap-3 overflow-hidden flex-grow-1 me-2">
             <i class="bi ${iconClass} fs-5 flex-shrink-0"></i>
-            <span class="small fw-semibold text-break">${message}</span>
+            <span class="small fw-semibold leading-snug text-break" style="color: rgba(255, 255, 255, 0.95);">${message}</span>
         </div>
-        <button type="button" class="apstin-toast-close" aria-label="Close">&times;</button>
+        <button type="button" class="btn-close btn-close-white opacity-75 hover-opacity-100 flex-shrink-0 ms-auto" aria-label="Close"></button>
     `;
 
     container.appendChild(toast);
 
-    setTimeout(() => toast.classList.add('show'), 10);
+    // Trigger smooth slide-in
+    requestAnimationFrame(() => {
+        toast.classList.add('show');
+    });
 
     let timer = null;
-    let remaining = duration;
+    let remaining = finalDuration;
     let start = Date.now();
 
     function startTimer() {
+        if (remaining <= 0) return;
         start = Date.now();
         timer = setTimeout(closeToast, remaining);
     }
@@ -338,10 +282,10 @@ window.showToast = function(msgOrTitle, msgOrType, typeOrDuration) {
             if (toast.parentNode) {
                 toast.parentNode.removeChild(toast);
             }
-        }, 350);
+        }, 300);
     }
 
-    const closeBtn = toast.querySelector('.apstin-toast-close');
+    const closeBtn = toast.querySelector('.btn-close');
     if (closeBtn) {
         closeBtn.onclick = (e) => {
             e.stopPropagation();
@@ -353,4 +297,21 @@ window.showToast = function(msgOrTitle, msgOrType, typeOrDuration) {
     toast.onmouseleave = startTimer;
 
     startTimer();
+};
+
+// Global Alias for Backward Compatibility
+window.showToast = function(msgOrTitle, msgOrType, typeOrDuration) {
+    let message = msgOrTitle;
+    let type = 'success';
+    let duration = null;
+
+    if (typeof msgOrType === 'string' && ['success', 'danger', 'error', 'warning', 'info', 'primary'].includes(msgOrType)) {
+        type = msgOrType;
+        if (typeof typeOrDuration === 'number') duration = typeOrDuration;
+    } else if (typeof msgOrType === 'string') {
+        message = msgOrType;
+        if (typeof typeOrDuration === 'string') type = typeOrDuration;
+    }
+
+    window.showNotification(message, type, duration);
 };

@@ -10,6 +10,18 @@ from sympy.parsing.sympy_parser import (
 )
 from utils.errors import ApstinError
 
+EMAIL_REGEX = re.compile(r'^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
+
+def is_valid_email(email: str) -> bool:
+    """Validate email address format strictly."""
+    if not email or not isinstance(email, str):
+        return False
+    email_clean = email.strip()
+    if len(email_clean) > 254:
+        return False
+    return bool(EMAIL_REGEX.match(email_clean))
+
+
 def safe_parse(query: str, evaluate: bool = False):
     """Safely parse user mathematical input using advanced transformations."""
     try:
