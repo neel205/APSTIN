@@ -8,10 +8,6 @@
     <!-- ========================================== -->
     <section class="py-5 text-center">
         <div class="container max-w-4xl">
-            <span class="section-tag px-3 py-2 mb-3">
-                <i class="bi bi-cpu-fill me-1"></i> AI POWERED MATHEMATICS PLATFORM
-            </span>
-
             <h1 class="display-3 fw-extrabold mb-3 slide-up" style="letter-spacing: -0.02em;">
                 About <span class="text-gradient">APSTIN</span>
             </h1>
@@ -46,7 +42,6 @@
             <div class="glass-card p-4 p-md-5 rounded-4 shadow-sm slide-up">
                 <div class="row align-items-center g-4">
                     <div class="col-lg-7 col-md-12">
-                        <span class="section-tag mb-2">OUR STORY</span>
                         <h2 class="display-5 fw-bold mb-4">What is APSTIN?</h2>
 
                         <p class="fs-5 text-muted leading-relaxed mb-3">
@@ -63,8 +58,7 @@
                         </p>
                     </div>
                     <div class="col-lg-5 col-md-12 text-center">
-                        <div class="p-3 d-inline-block rounded-4"
-                            style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);">
+                        <div class="p-3 d-inline-block rounded-4 logo-frame">
                             <img src="{{ url_for('static', filename='images/logo.png') }}" alt="APSTIN Logo"
                                 class="img-fluid rounded-3 hover-lift"
                                 style="max-height: 250px; width: auto; object-fit: contain;">
@@ -80,8 +74,7 @@
     <!-- ========================================== -->
     <section class="py-4">
         <div class="container max-w-4xl">
-            <div class="glass-card p-4 p-md-5 rounded-4 shadow-sm border border-primary border-opacity-25"
-                style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.05), rgba(124, 58, 237, 0.05));">
+            <div class="glass-card academic-callout p-4 p-md-5 rounded-4 shadow-sm">
                 <div class="d-flex align-items-start gap-4">
                     <div class="fs-1 text-primary"><i class="bi bi-bullseye"></i></div>
                     <div>
@@ -103,7 +96,6 @@
     <section class="py-5">
         <div class="container text-center">
             <div class="mb-5">
-                <span class="section-tag mb-2">APSTIN IN NUMBERS</span>
                 <h2 class="display-5 fw-bold mb-3">Helping Mathematics Become Easier</h2>
             </div>
 
@@ -146,7 +138,6 @@
     <section class="py-5">
         <div class="container text-center">
             <div class="mb-5">
-                <span class="section-tag mb-2">FEATURES</span>
                 <h2 class="display-5 fw-bold mb-3">Everything You Need To Learn Mathematics</h2>
                 <p class="text-muted max-w-2xl mx-auto fs-6">Powerful mathematical tools combined with educational
                     explanations.</p>
@@ -220,7 +211,6 @@
     <section class="py-5">
         <div class="container text-center">
             <div class="mb-5">
-                <span class="section-tag mb-2">HOW IT WORKS</span>
                 <h2 class="display-5 fw-bold mb-3">From Problem To Solution</h2>
                 <p class="text-muted max-w-2xl mx-auto fs-6">APSTIN solves every mathematical problem through a
                     structured intelligent workflow.</p>
@@ -284,88 +274,55 @@
     <section class="py-5">
         <div class="container">
             <div class="text-center mb-5">
-                <span class="section-tag mb-2">OUR TEAM</span>
                 <h2 class="display-5 fw-bold mb-3">Project Development Team</h2>
                 <p class="text-muted max-w-2xl mx-auto fs-6">The passionate team behind APSTIN.</p>
             </div>
 
             <div class="row justify-content-center g-4">
-                <!-- Member 1 -->
-                <div class="col-md-6 col-lg-4">
-                    <div class="avatar-card hover-lift h-100">
-                        <div class="avatar-circle">SS</div>
-                        <div class="avatar-content">
-                            <h5 class="fw-bold mb-1">Sheikh Salman</h5>
-                            <div class="text-muted small font-monospace mb-2">246490316195</div>
-                            <span
-                                class="badge avatar-role-badge bg-primary bg-opacity-10 text-primary border border-primary px-2 py-1 rounded-pill mb-2">Founder</span>
-                            <p class="text-muted small mb-0">Project conceptualization and development leadership.</p>
-                        </div>
+                <!-- Department 1: Frontend Development -->
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="glass-card team-dept-card hover-lift h-100 p-4 rounded-4">
+                        <h4 class="team-dept-title fw-bold mb-3 pb-2 border-bottom">Frontend Development</h4>
+                        <ul class="team-member-list list-unstyled mb-0">
+                            <li class="team-member-item">
+                                <div class="fw-semibold team-member-name">Sheikh Salman</div>
+                                <div class="text-muted small font-monospace">246490316195</div>
+                            </li>
+                            <li class="team-member-item">
+                                <div class="fw-semibold team-member-name">Vasaya MahammadTaki</div>
+                                <div class="text-muted small font-monospace">246490316231</div>
+                            </li>
+                        </ul>
                     </div>
                 </div>
 
-                <!-- Member 2 -->
-                <div class="col-md-6 col-lg-4">
-                    <div class="avatar-card hover-lift h-100">
-                        <div class="avatar-circle">SJ</div>
-                        <div class="avatar-content">
-                            <h5 class="fw-bold mb-1">Sondha Jaydev</h5>
-                            <div class="text-muted small font-monospace mb-2">246490316209</div>
-                            <span
-                                class="badge avatar-role-badge bg-primary bg-opacity-10 text-primary border border-primary px-2 py-1 rounded-pill mb-2">Database
-                                &amp; Backend Infrastructure Developer</span>
-                            <p class="text-muted small mb-0">Database design, queries, data models, security,
-                                file/storage handling, deployment support.</p>
-                        </div>
+                <!-- Department 2: Backend Development -->
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="glass-card team-dept-card hover-lift h-100 p-4 rounded-4">
+                        <h4 class="team-dept-title fw-bold mb-3 pb-2 border-bottom">Backend Development</h4>
+                        <ul class="team-member-list list-unstyled mb-0">
+                            <li class="team-member-item">
+                                <div class="fw-semibold team-member-name">Sondha Jaydev</div>
+                                <div class="text-muted small font-monospace">246490316209</div>
+                            </li>
+                            <li class="team-member-item">
+                                <div class="fw-semibold team-member-name">Dave Neel</div>
+                                <div class="text-muted small font-monospace">246490316051</div>
+                            </li>
+                        </ul>
                     </div>
                 </div>
 
-                <!-- Member 3 -->
-                <div class="col-md-6 col-lg-4">
-                    <div class="avatar-card hover-lift h-100">
-                        <div class="avatar-circle">VM</div>
-                        <div class="avatar-content">
-                            <h5 class="fw-bold mb-1">Vasaya Mahammadtaki</h5>
-                            <div class="text-muted small font-monospace mb-2">246490316231</div>
-                            <span
-                                class="badge avatar-role-badge bg-primary bg-opacity-10 text-primary border border-primary px-2 py-1 rounded-pill mb-2">Project
-                                Developer</span>
-                            <p class="text-muted small mb-0">Frontend layout, user experience, and interactive workspace
-                                UI.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Member 4 -->
-                <div class="col-md-6 col-lg-4">
-                    <div class="avatar-card hover-lift h-100">
-                        <div class="avatar-circle">DN</div>
-                        <div class="avatar-content">
-                            <h5 class="fw-bold mb-1">Dave Neel</h5>
-                            <div class="text-muted small font-monospace mb-2">246490316051</div>
-                            <span
-                                class="badge avatar-role-badge bg-primary bg-opacity-10 text-primary border border-primary px-2 py-1 rounded-pill mb-2">Backend/API
-                                Developer</span>
-                            <p class="text-muted small mb-0">Server-side logic, REST APIs, authentication,
-                                request/response handling, business logic.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Member 5 -->
-                <div class="col-md-6 col-lg-4">
-                    <div class="avatar-card hover-lift h-100">
-                        <div class="avatar-circle">TD</div>
-                        <div class="avatar-content">
-                            <h5 class="fw-bold mb-1">Trivedi Darsh</h5>
-                            <div class="text-muted small font-monospace mb-2">246490316214</div>
-                            <span
-                                class="badge avatar-role-badge bg-primary bg-opacity-10 text-primary border border-primary px-2 py-1 rounded-pill mb-2">QA
-                                &amp; Testing</span>
-                            <p class="text-muted small mb-0">Quality assurance, bug verification, and cross-browser
-                                testing.</p>
-                        </div>
+                <!-- Department 3: Security and Documentation -->
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="glass-card team-dept-card hover-lift h-100 p-4 rounded-4">
+                        <h4 class="team-dept-title fw-bold mb-3 pb-2 border-bottom">Security &amp; Documentation</h4>
+                        <ul class="team-member-list list-unstyled mb-0">
+                            <li class="team-member-item">
+                                <div class="fw-semibold team-member-name">Trivedi Darsh</div>
+                                <div class="text-muted small font-monospace">246490316214</div>
+                            </li>
+                        </ul>
                     </div>
                 </div>
             </div>
@@ -379,7 +336,6 @@
     <section class="py-5">
         <div class="container text-center">
             <div class="mb-5">
-                <span class="section-tag mb-2">WHY APSTIN</span>
                 <h2 class="display-5 fw-bold mb-3">Why Students Choose APSTIN</h2>
             </div>
 

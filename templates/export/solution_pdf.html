@@ -2,12 +2,24 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>APSTIN Solution Report - {{ problem }}</title>
+    <title>APSTIN Solution Report</title>
     <style>
         {{ css_content | safe }}
     </style>
 </head>
 <body>
+    {% if pdf_engine == 'xhtml2pdf' %}
+    <!-- Running Footer for xhtml2pdf -->
+    <div id="footer_content" class="pdf-footer-frame">
+        <table style="width: 100%;">
+            <tr>
+                <td style="text-align: left; color: #4B5246; font-size: 8.5pt;">APSTIN Mathematical Solution Report</td>
+                <td style="text-align: right; color: #4B5246; font-size: 8.5pt;">Page <pdf:pagenumber /> of <pdf:pagecount /></td>
+            </tr>
+        </table>
+    </div>
+    {% endif %}
+
     <!-- Header -->
     <div class="pdf-header">
         <table style="width: 100%;">
@@ -58,30 +70,30 @@
     <!-- AI Insights & Statistics -->
     {% if ai_explanation %}
     <div class="pdf-insights-box">
-        <div class="pdf-section-label">AI Solution Insights & Statistics</div>
-        <table style="width: 100%; font-size: 9pt; border-collapse: collapse; margin-top: 6px;">
+        <div class="pdf-section-label">AI Solution Insights &amp; Statistics</div>
+        <table style="width: 100%; font-size: 9pt; margin-top: 6px;">
             {% if ai_explanation.formula_used %}
             <tr>
-                <td style="font-weight: bold; width: 30%; color: #475569; padding: 4px 0;">Formula Used:</td>
-                <td style="color: #2563eb; font-family: monospace;">{{ ai_explanation.formula_used }}</td>
+                <td style="font-weight: bold; width: 30%; color: #1D1E18; padding: 4px 0;">Formula Used:</td>
+                <td style="color: #3F5D45; font-family: monospace;">{{ ai_explanation.formula_used }}</td>
             </tr>
             {% endif %}
             {% if ai_explanation.why_it_applies %}
             <tr>
-                <td style="font-weight: bold; color: #475569; padding: 4px 0;">Why it applies:</td>
-                <td style="color: #334155;">{{ ai_explanation.why_it_applies }}</td>
+                <td style="font-weight: bold; color: #1D1E18; padding: 4px 0;">Why it applies:</td>
+                <td style="color: #4B5246;">{{ ai_explanation.why_it_applies }}</td>
             </tr>
             {% endif %}
             {% if ai_explanation.alternative_formulas %}
             <tr>
-                <td style="font-weight: bold; color: #475569; padding: 4px 0;">Alternative Formulas:</td>
-                <td style="color: #64748b;">{{ ai_explanation.alternative_formulas }}</td>
+                <td style="font-weight: bold; color: #1D1E18; padding: 4px 0;">Alternative Formulas:</td>
+                <td style="color: #4B5246;">{{ ai_explanation.alternative_formulas }}</td>
             </tr>
             {% endif %}
             {% if execution_time_ms %}
             <tr>
-                <td style="font-weight: bold; color: #475569; padding: 4px 0;">Processing Time:</td>
-                <td style="color: #059669; font-family: monospace;">{{ execution_time_ms }} ms</td>
+                <td style="font-weight: bold; color: #1D1E18; padding: 4px 0;">Processing Time:</td>
+                <td style="color: #3F5D45; font-family: monospace;">{{ execution_time_ms }} ms</td>
             </tr>
             {% endif %}
         </table>

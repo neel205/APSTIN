@@ -24,6 +24,7 @@ function getSupabaseClientJS() {
 window.currentUser = null;
 window.currentSession = null;
 window.authLoading = true;
+let isExplicitLoginSync = false;
 
 // Reactive Navbar Authentication UI Updater
 function updateNavbarAuthUI(isAuthenticated, user = null) {
@@ -52,7 +53,7 @@ function updateNavbarAuthUI(isAuthenticated, user = null) {
 
 // Synchronize Supabase Client Session with Backend Flask Session
 async function syncBackendSession(session) {
-    if (!session || !session.access_token) return null;
+    if (!session || !session.access_token) return { success: false, error: "Missing session token." };
     try {
         const res = await fetch('/auth/callback', {
             method: 'POST',
@@ -63,15 +64,33 @@ async function syncBackendSession(session) {
                 user: session.user || window.currentUser
             })
         });
-        return await res.json();
+        const data = await res.json();
+        return { ok: res.ok, ...data };
     } catch (e) {
         console.warn("Backend session synchronization note:", e);
-        return null;
+        return { ok: false, success: false, error: "Backend session synchronization failed." };
+    }
+}
+
+function displayAuthPageError(msg) {
+    const errorBox = document.getElementById('login-error') || document.getElementById('register-error');
+    if (errorBox && msg) {
+        errorBox.innerText = msg;
+        errorBox.style.display = 'block';
+    }
+    if (typeof showNotification === 'function' && msg) {
+        showNotification(msg, "error");
     }
 }
 
 // Global Auth State Initialization & Lifecycle Listeners
 async function initGlobalAuth() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const oauthErr = urlParams.get('oauth_error');
+    if (oauthErr) {
+        displayAuthPageError(oauthErr);
+    }
+
     const supa = getSupabaseClientJS();
     if (supa) {
         // 1. Register Supabase Auth State Change Listener
@@ -84,7 +103,9 @@ async function initGlobalAuth() {
             if (session && session.user) {
                 window.IS_AUTHENTICATED = true;
                 updateNavbarAuthUI(true, session.user);
-                await syncBackendSession(session);
+                if (!isExplicitLoginSync && window.location.pathname !== '/auth/callback') {
+                    await syncBackendSession(session);
+                }
             } else if (event === 'SIGNED_OUT' || !session) {
                 window.currentSession = null;
                 window.currentUser = null;
@@ -103,7 +124,9 @@ async function initGlobalAuth() {
                 window.currentUser = session.user;
                 window.IS_AUTHENTICATED = true;
                 updateNavbarAuthUI(true, session.user);
-                await syncBackendSession(session);
+                if (window.location.pathname !== '/auth/callback') {
+                    await syncBackendSession(session);
+                }
             } else {
                 // If Supabase client has no session, respect server-side render flag
                 updateNavbarAuthUI(Boolean(window.IS_AUTHENTICATED));
@@ -352,9 +375,17 @@ async function handleRegisterSubmit(event) {
 
         const data = await res.json();
         if (res.ok && data.success) {
+            if (data.need_confirmation === false) {
+                window.currentUser = data.user || null;
+                window.IS_AUTHENTICATED = true;
+                updateNavbarAuthUI(true, data.user || null);
+                if (typeof showNotification === 'function') showNotification("✓ Account created! Welcome to APSTIN.", "success");
+                window.location.href = data.redirect || '/dashboard';
+                return;
+            }
             showEmailSentModal(email);
         } else {
-            const err = data.error || "Registration failed. Please check requirements and try again.";
+            const err = data.error || "Unable to complete registration. Please check your details and try again.";
             if (typeof showNotification === 'function') showNotification(err, "error");
             if (errorBox) { errorBox.innerText = err; errorBox.style.display = 'block'; }
         }
@@ -371,7 +402,7 @@ async function handleRegisterSubmit(event) {
     }
 }
 
-// Login Form Handler — Client Supabase & Backend Synchronization
+// Login Form Handler: Client Supabase & Backend Synchronization
 async function handleLoginSubmit(event) {
     event.preventDefault();
     const errorBox = document.getElementById('login-error');
@@ -401,6 +432,7 @@ async function handleLoginSubmit(event) {
 
     const supa = getSupabaseClientJS();
     if (supa) {
+        isExplicitLoginSync = true;
         try {
             // 1. Authenticate with Supabase Client
             const { data, error } = await supa.auth.signInWithPassword({
@@ -410,9 +442,29 @@ async function handleLoginSubmit(event) {
 
             if (error) {
                 console.error("Supabase signInWithPassword error:", error);
-                const errMsg = error.message || "Invalid email or password.";
+                const rawMsg = (error.message || "").toLowerCase();
+                let errMsg = error.message || "Invalid email or password.";
+                if (rawMsg.includes("email not confirmed")) {
+                    errMsg = "Please verify your email address before logging in. Check your inbox or click Resend Confirmation.";
+                } else if (rawMsg.includes("invalid login credentials")) {
+                    errMsg = "Invalid email or password.";
+                }
                 if (typeof showNotification === 'function') showNotification(errMsg, "error");
-                if (errorBox) { errorBox.innerText = errMsg; errorBox.style.display = 'block'; }
+                if (errorBox) {
+                    errorBox.innerText = errMsg;
+                    if (rawMsg.includes("email not confirmed")) {
+                        const resendBtn = document.createElement('button');
+                        resendBtn.type = 'button';
+                        resendBtn.className = 'btn btn-link btn-sm p-0 ms-2 fw-semibold text-decoration-underline';
+                        resendBtn.innerText = 'Resend confirmation email';
+                        resendBtn.onclick = async () => {
+                            currentRegisteredEmail = email;
+                            await handleResendConfirmationClick();
+                        };
+                        errorBox.appendChild(resendBtn);
+                    }
+                    errorBox.style.display = 'block';
+                }
                 if (submitBtn) {
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = '<i class="bi bi-box-arrow-in-right me-2"></i> Login';
@@ -437,11 +489,17 @@ async function handleLoginSubmit(event) {
             window.IS_AUTHENTICATED = true;
             updateNavbarAuthUI(true, data.user);
 
-            // 3. Synchronize session with backend AND wait for response
-            try {
-                await syncBackendSession(data.session);
-            } catch (syncErr) {
-                console.warn("Backend session sync error:", syncErr);
+            // 3. Synchronize session with backend AND verify response
+            const syncRes = await syncBackendSession(data.session);
+            if (!syncRes || !syncRes.success) {
+                const syncErr = (syncRes && syncRes.error) || "Could not establish server session. Please try again.";
+                if (typeof showNotification === 'function') showNotification(syncErr, "error");
+                if (errorBox) { errorBox.innerText = syncErr; errorBox.style.display = 'block'; }
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="bi bi-box-arrow-in-right me-2"></i> Login';
+                }
+                return;
             }
 
             if (typeof showNotification === 'function') {
@@ -455,6 +513,8 @@ async function handleLoginSubmit(event) {
             return;
         } catch (err) {
             console.warn("Client Supabase login exception, trying backend route:", err);
+        } finally {
+            isExplicitLoginSync = false;
         }
     }
 
@@ -497,36 +557,66 @@ async function handleLoginSubmit(event) {
     }
 }
 
-function handleSocialAuth(provider) {
-    window.location.href = '/under-development';
-}
-
 async function handleAuthCallback() {
+    const searchParams = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash ? window.location.hash.substring(1) : '');
+    const callbackErr = searchParams.get('error_description') || searchParams.get('error') || hashParams.get('error_description') || hashParams.get('error');
+
+    const showCallbackFailure = (msg) => {
+        const spinner = document.getElementById('authCallbackSpinner');
+        const title = document.getElementById('authCallbackTitle');
+        const errEl = document.getElementById('authCallbackError');
+        if (spinner) spinner.style.display = 'none';
+        if (title) title.innerText = 'Authentication could not be completed';
+        if (errEl) {
+            errEl.innerText = msg;
+            errEl.style.display = 'block';
+        }
+        setTimeout(() => {
+            window.location.href = `/login?oauth_error=${encodeURIComponent(msg)}`;
+        }, 1200);
+    };
+
+    if (callbackErr) {
+        showCallbackFailure(callbackErr);
+        return;
+    }
+
     const supa = getSupabaseClientJS();
     if (supa) {
-        const { data: { session }, error } = await supa.auth.getSession();
-        if (session && session.access_token) {
-            try {
-                const res = await fetch('/auth/callback', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        access_token: session.access_token,
-                        refresh_token: session.refresh_token
-                    })
-                });
-                const d = await res.json();
-                if (d.success) {
-                    window.currentSession = session;
-                    window.currentUser = session.user;
-                    updateNavbarAuthUI(true, session.user);
-                    window.location.href = d.redirect || '/dashboard';
+        try {
+            let { data: { session }, error } = await supa.auth.getSession();
+            const code = searchParams.get('code');
+            if (!session && code) {
+                const exchangeRes = await supa.auth.exchangeCodeForSession(code);
+                if (exchangeRes.error) {
+                    showCallbackFailure(exchangeRes.error.message || 'OAuth code exchange failed.');
                     return;
                 }
-            } catch (e) { console.error(e); }
+                session = exchangeRes.data?.session || null;
+            }
+
+            if (session && session.access_token) {
+                const syncRes = await syncBackendSession(session);
+                if (syncRes && syncRes.success) {
+                    window.currentSession = session;
+                    window.currentUser = session.user;
+                    window.IS_AUTHENTICATED = true;
+                    updateNavbarAuthUI(true, session.user);
+                    window.location.href = syncRes.redirect || '/dashboard';
+                    return;
+                }
+                showCallbackFailure((syncRes && syncRes.error) || 'Failed to verify authentication session.');
+                return;
+            }
+        } catch (e) {
+            console.error("Auth callback exception:", e);
+            showCallbackFailure('Authentication verification failed. Please log in again.');
+            return;
         }
     }
-    window.location.href = '/dashboard';
+
+    showCallbackFailure('No active authentication session was returned. Please sign in again.');
 }
 
 async function handleEditProfileSubmit(event) {
@@ -597,7 +687,7 @@ async function handleChangePasswordSubmit(event) {
     if (modal) modal.hide();
 }
 
-// Danger Zone — Delete Account
+// Danger Zone: Delete Account
 async function handleDeleteAccountSubmit() {
     try {
         const res = await fetch('/delete-account', {
@@ -629,7 +719,7 @@ async function handleDeleteAccountSubmit() {
     }
 }
 
-// Logout Handler — Signs out of Supabase Auth, clears backend session, resets in-memory state & redirects to Home
+// Logout Handler: Signs out of Supabase Auth, clears backend session, resets in-memory state & redirects to Home
 async function handleLogout() {
     const logoutBtn = document.getElementById('logoutBtn');
     let origHtml = '';
@@ -644,26 +734,10 @@ async function handleLogout() {
         try {
             const { error } = await supa.auth.signOut();
             if (error) {
-                console.error("Logout error:", error);
-                if (typeof showNotification === 'function') {
-                    showNotification("Logout failed. Please try again.", "error");
-                }
-                if (logoutBtn) {
-                    logoutBtn.disabled = false;
-                    logoutBtn.innerHTML = origHtml;
-                }
-                return;
+                console.warn("Supabase client signOut warning:", error);
             }
         } catch (err) {
-            console.error("Logout error:", err);
-            if (typeof showNotification === 'function') {
-                showNotification("Logout failed. Please try again.", "error");
-            }
-            if (logoutBtn) {
-                logoutBtn.disabled = false;
-                logoutBtn.innerHTML = origHtml;
-            }
-            return;
+            console.warn("Supabase client signOut exception:", err);
         }
     }
 

@@ -37,7 +37,7 @@ def get_current_user():
                 "email": user_obj.email or db_profile.get("email", ""),
                 "full_name": db_profile.get("full_name") or meta.get("full_name") or meta.get("name") or "APSTIN User",
                 "avatar_url": db_profile.get("avatar_url") or meta.get("avatar_url") or meta.get("picture") or "",
-                "auth_provider": db_profile.get("auth_provider") or app_meta.get("provider") or "email",
+                "auth_provider": db_profile.get("provider") or db_profile.get("auth_provider") or app_meta.get("provider") or "email",
                 "created_at": created_at_val
             }
             set_user_session(user_dict, token)

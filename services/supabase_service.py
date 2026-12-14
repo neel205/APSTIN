@@ -1,32 +1,104 @@
 import os
 import json
 import logging
+import urllib.request
 from flask import current_app
-from supabase import create_client, Client
+from supabase import create_client, Client, ClientOptions
 
 logger = logging.getLogger(__name__)
 
 _supabase_client = None
 
+
+def _is_valid_supabase_config(url: str, key: str) -> bool:
+    return bool(
+        url
+        and key
+        and "xyzcompany" not in url
+        and "your-supabase" not in url
+        and "dummy" not in key
+    )
+
+
+def _get_supabase_credentials():
+    url = (current_app.config.get("SUPABASE_URL") if current_app else None) or os.environ.get("SUPABASE_URL", "")
+    anon_key = (current_app.config.get("SUPABASE_ANON_KEY") if current_app else None) or os.environ.get("SUPABASE_ANON_KEY", "")
+    svc_key = (current_app.config.get("SUPABASE_SERVICE_ROLE_KEY") if current_app else None) or os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    return (url or "").rstrip("/"), (anon_key or ""), (svc_key or "")
+
+
 def get_supabase_client() -> Client:
-    """Returns the Supabase Client instance initialized with URL and ANON KEY."""
+    """Returns the singleton Supabase service client for database and admin operations."""
     if current_app and current_app.config.get("TESTING"):
         return None
 
-    url = current_app.config.get("SUPABASE_URL") or os.environ.get("SUPABASE_URL", "")
-    key = current_app.config.get("SUPABASE_SERVICE_ROLE_KEY") or current_app.config.get("SUPABASE_ANON_KEY") or os.environ.get("SUPABASE_ANON_KEY", "")
+    url, anon_key, svc_key = _get_supabase_credentials()
+    key = svc_key or anon_key
 
-    if not url or not key or "xyzcompany" in url or "your-supabase" in url or "dummy" in key:
+    if not _is_valid_supabase_config(url, key):
         return None
 
     global _supabase_client
     if _supabase_client is None:
         try:
-            _supabase_client = create_client(url, key)
+            _supabase_client = create_client(
+                url,
+                key,
+                options=ClientOptions(auto_refresh_token=False, persist_session=False)
+            )
         except Exception as e:
             logger.error(f"Failed to initialize Supabase client: {e}")
             _supabase_client = None
     return _supabase_client
+
+
+def create_supabase_auth_client() -> Client:
+    """
+    Creates an isolated, stateless Supabase client for user authentication calls
+    (sign_up, sign_in_with_password, resend, OAuth) so shared DB/admin client
+    headers are never mutated by per-user JWT sessions.
+    """
+    if current_app and current_app.config.get("TESTING"):
+        return None
+
+    url, anon_key, svc_key = _get_supabase_credentials()
+    key = anon_key or svc_key
+
+    if not _is_valid_supabase_config(url, key):
+        return None
+
+    try:
+        return create_client(
+            url,
+            key,
+            options=ClientOptions(auto_refresh_token=False, persist_session=False)
+        )
+    except Exception as e:
+        logger.error(f"Failed to initialize isolated Supabase auth client: {e}")
+        return None
+
+
+def get_supabase_auth_settings(timeout: int = 5) -> dict:
+    """Fetches public Supabase GoTrue auth provider settings without exposing secrets."""
+    if current_app and current_app.config.get("TESTING"):
+        return {}
+
+    url, anon_key, svc_key = _get_supabase_credentials()
+    key = anon_key or svc_key
+    if not _is_valid_supabase_config(url, key):
+        return {}
+
+    try:
+        req = urllib.request.Request(
+            f"{url}/auth/v1/settings",
+            headers={"apikey": key},
+            method="GET"
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except Exception as e:
+        logger.warning(f"Could not fetch Supabase auth settings: {e}")
+        return {}
 
 def get_user_by_token(access_token: str):
     """Verifies a Supabase JWT access token and returns user details if valid."""

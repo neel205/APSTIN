@@ -1,24 +1,24 @@
 /* Print & WeasyPrint / xhtml2pdf PDF Stylesheet */
 @page {
     size: a4 portrait;
-    margin: 1.5cm;
+    margin: 1.5cm 1.5cm 1.8cm 1.5cm;
 }
 
 body {
-    font-family: "DejaVu Sans", "Noto Sans", "Noto Sans Math", "STIX Two Math", "Segoe UI Symbol", "Arial Unicode MS", "Liberation Sans", sans-serif;
-    color: #0f172a;
+    font-family: "DejaVu Sans", "Noto Sans", "Segoe UI Symbol", "Arial Unicode MS", "Liberation Sans", sans-serif;
+    color: #1D1E18;
     background-color: #ffffff;
     font-size: 11pt;
-    line-height: 1.6;
+    line-height: 1.55;
     margin: 0;
     padding: 0;
 }
 
 /* Header */
 .pdf-header {
-    border-bottom: 2.5px solid #2563eb;
-    padding-bottom: 12px;
-    margin-bottom: 20px;
+    border-bottom: 2px solid #6B8F71;
+    padding-bottom: 10px;
+    margin-bottom: 18px;
 }
 
 .pdf-header table {
@@ -27,23 +27,23 @@ body {
 
 .pdf-brand {
     font-size: 22pt;
-    font-weight: 800;
-    color: #2563eb;
+    font-weight: bold;
+    color: #1D1E18;
     letter-spacing: -0.5px;
 }
 
 .pdf-subtitle {
     font-size: 10pt;
-    font-weight: 600;
-    color: #64748b;
+    font-weight: bold;
+    color: #4B5246;
 }
 
 .pdf-category-badge {
-    background-color: #eff6ff;
-    color: #1d4ed8;
-    border: 1px solid #bfdbfe;
+    background-color: #D9FFF5;
+    color: #1D1E18;
+    border: 1px solid #6B8F71;
     font-size: 9pt;
-    font-weight: 700;
+    font-weight: bold;
     padding: 4px 12px;
     border-radius: 12px;
     display: inline-block;
@@ -51,70 +51,71 @@ body {
 
 .pdf-timestamp {
     font-size: 8.5pt;
-    color: #64748b;
+    color: #4B5246;
     font-family: monospace;
     margin-top: 4px;
 }
 
 /* Problem Box */
 .pdf-problem-box {
-    background-color: #f8fafc;
-    border: 1px solid #cbd5e1;
+    background-color: #D9FFF5;
+    border: 1px solid #AAD2BA;
     border-radius: 8px;
-    padding: 16px;
+    padding: 14px 16px;
     text-align: center;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
     page-break-inside: avoid;
 }
 
 .pdf-section-label {
     font-size: 8.5pt;
-    font-weight: 700;
-    color: #64748b;
+    font-weight: bold;
+    color: #4B5246;
     text-transform: uppercase;
     letter-spacing: 1px;
     margin-bottom: 4px;
 }
 
 .pdf-problem-title {
-    font-size: 16pt;
-    font-weight: 700;
-    color: #0f172a;
-    font-family: "DejaVu Sans", "Noto Sans Math", "STIX Two Math", "Segoe UI Symbol", sans-serif;
+    font-size: 15pt;
+    font-weight: bold;
+    color: #1D1E18;
 }
 
 /* Steps */
 .pdf-section-title {
     font-size: 10pt;
-    font-weight: 700;
-    color: #475569;
+    font-weight: bold;
+    color: #3F5D45;
     text-transform: uppercase;
     letter-spacing: 1px;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid #AAD2BA;
     padding-bottom: 4px;
     margin-bottom: 12px;
+    page-break-after: avoid;
 }
 
 .pdf-step-card {
-    border: 1px solid #cbd5e1;
+    border: 1px solid #C7D8CD;
     border-radius: 8px;
-    padding: 14px 16px;
-    margin-bottom: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
     background-color: #ffffff;
     page-break-inside: avoid;
 }
 
 .pdf-step-header {
     font-size: 11pt;
-    font-weight: 700;
-    color: #2563eb;
+    font-weight: bold;
+    color: #1D1E18;
     margin-bottom: 6px;
 }
 
 .pdf-step-badge {
-    background-color: #2563eb;
-    color: #ffffff;
+    background-color: #6B8F71;
+    color: #1D1E18;
     font-size: 8.5pt;
+    font-weight: bold;
     padding: 2px 7px;
     border-radius: 4px;
     margin-right: 6px;
@@ -122,39 +123,32 @@ body {
 
 .pdf-step-explanation {
     font-size: 10pt;
-    color: #475569;
+    color: #4B5246;
     margin-bottom: 8px;
-    border-left: 3px solid #2563eb;
+    border-left: 3px solid #6B8F71;
     padding-left: 8px;
 }
 
 .pdf-math-display, .math, .equation, .formula {
-    background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background-color: #F6F8F5;
+    border: 1px solid #C7D8CD;
     border-radius: 6px;
     padding: 10px;
     text-align: center;
-    font-size: 12pt;
-    font-weight: 600;
-    color: #0f172a;
-    font-family: "DejaVu Sans", "Noto Sans Math", "STIX Two Math", "Segoe UI Symbol", sans-serif;
+    font-size: 11.5pt;
+    font-weight: bold;
+    color: #1D1E18;
 }
 
-/* Superscripts & Subscripts */
+/* Superscripts & Subscripts (compatible with both WeasyPrint and xhtml2pdf) */
 sup {
-    font-size: 0.75em;
-    line-height: 0;
-    position: relative;
-    vertical-align: baseline;
-    top: -0.5em;
+    font-size: 0.72em;
+    vertical-align: super;
 }
 
 sub {
-    font-size: 0.75em;
-    line-height: 0;
-    position: relative;
-    vertical-align: baseline;
-    bottom: -0.25em;
+    font-size: 0.72em;
+    vertical-align: sub;
 }
 
 /* Fractions & Radicals */
@@ -178,9 +172,13 @@ sub {
     font-size: 0.95em;
 }
 
+.pdf-frac-inline {
+    font-weight: bold;
+}
+
 .pdf-sqrt {
-    display: inline-flex;
-    align-items: baseline;
+    display: inline-block;
+    vertical-align: baseline;
 }
 
 .pdf-rad {
@@ -192,68 +190,74 @@ sub {
 .pdf-vinculum {
     border-top: 1.5px solid #0f172a;
     padding-top: 1px;
-    margin-top: 2px;
 }
 
-/* Matrix */
+/* Matrices & Aligned Equations */
 .pdf-matrix {
-    display: inline-table;
-    border-collapse: collapse;
-    border-left: 2.5px solid #0f172a;
-    border-right: 2.5px solid #0f172a;
-    border-radius: 4px;
-    margin: 8px 14px;
-    vertical-align: middle;
+    width: auto;
+    border-left: 2px solid #0f172a;
+    border-right: 2px solid #0f172a;
+    margin: 6px auto;
 }
 
 .pdf-matrix td {
-    padding: 8px 16px;
+    padding: 6px 12px;
     text-align: center;
-    font-size: 13pt;
-    font-weight: 600;
+    font-size: 12pt;
+    font-weight: bold;
+}
+
+.pdf-aligned {
+    width: auto;
+    margin: 4px auto;
+}
+
+.pdf-aligned-cell {
+    padding: 2px 8px;
+    text-align: left;
+    font-size: 11pt;
 }
 
 /* Final Result */
 .pdf-final-box {
-    background-color: #f0fdf4;
-    border: 2px solid #22c55e;
+    background-color: #D9FFF5;
+    border: 2px solid #6B8F71;
     border-radius: 8px;
-    padding: 16px;
+    padding: 14px 16px;
     text-align: center;
-    margin-top: 20px;
-    margin-bottom: 20px;
+    margin-top: 16px;
+    margin-bottom: 16px;
     page-break-inside: avoid;
 }
 
 .pdf-final-label {
     font-size: 9pt;
-    font-weight: 800;
-    color: #15803d;
+    font-weight: bold;
+    color: #3F5D45;
     text-transform: uppercase;
     letter-spacing: 1px;
     margin-bottom: 4px;
 }
 
 .pdf-final-answer {
-    font-size: 18pt;
-    font-weight: 800;
-    color: #166534;
-    font-family: "DejaVu Sans", "Noto Sans Math", "STIX Two Math", "Segoe UI Symbol", sans-serif;
+    font-size: 16pt;
+    font-weight: bold;
+    color: #1D1E18;
 }
 
 /* AI Insights & Stats */
 .pdf-insights-box {
-    background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background-color: #F6F8F5;
+    border: 1px solid #C7D8CD;
     border-radius: 8px;
-    padding: 14px 16px;
-    margin-bottom: 20px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
     page-break-inside: avoid;
 }
 
 /* Graph */
 .pdf-graph-box {
-    margin-top: 20px;
+    margin-top: 16px;
     text-align: center;
     page-break-inside: avoid;
 }
@@ -261,8 +265,16 @@ sub {
 .pdf-graph-img {
     max-width: 100%;
     height: auto;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #AAD2BA;
     border-radius: 8px;
+}
+
+/* Running footer (xhtml2pdf frame) */
+.pdf-footer-frame {
+    font-size: 8.5pt;
+    color: #4B5246;
+    border-top: 1px solid #C7D8CD;
+    padding-top: 4px;
 }
 
 /* Page Break Controls */

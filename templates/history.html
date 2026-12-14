@@ -8,7 +8,7 @@
         <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
             <i class="bi bi-lock-fill display-4"></i>
         </div>
-        <h3 class="fw-bold mb-2 text-primary">🔒 Sign in required</h3>
+        <h3 class="fw-bold mb-2 text-primary">Sign in required</h3>
         <p class="text-muted leading-relaxed mb-4">
             Your solution history is available only for registered APSTIN users.<br>
             <span class="small text-muted">Create an account to permanently save and access your solutions.</span>
@@ -46,7 +46,7 @@
             </div>
             <select id="categoryFilter" class="form-select" style="max-width: 180px;">
                 <option value="all">All Categories</option>
-                <option value="__favorites__">⭐ Favorites Only</option>
+                <option value="__favorites__">Favorites Only</option>
                 <option value="Algebra">Algebra</option>
                 <option value="Arithmetic">Arithmetic</option>
                 <option value="Calculus">Calculus</option>
@@ -280,7 +280,7 @@
         
         if (filtered.length === 0) {
             const emptyMsg = filter === '__favorites__'
-                ? "No favorite solutions found. Click the star ⭐ on any solution to save it as a favorite."
+                ? "No favorite solutions found. Click the star icon on any solution to save it as a favorite."
                 : "No history records found. Try solving a mathematical expression on the Solution page.";
             container.innerHTML = `
                 <div class="text-center py-5 text-muted d-flex flex-column justify-content-center h-100 fade-in glass-card">
@@ -340,7 +340,7 @@
                             
                             <div class="d-flex align-items-center gap-2 flex-shrink-0">
                                 <button type="button"
-                                        class="btn btn-sm btn-light border-0 shadow-sm rounded-circle favorite-btn"
+                                        class="btn btn-sm shadow-sm rounded-circle favorite-btn"
                                         data-solution-id="${itemIdStr}"
                                         data-is-favorite="${isFav}"
                                         onclick="handleFavoriteClick(this, '${itemIdStr}')"

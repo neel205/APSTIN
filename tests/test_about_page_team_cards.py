@@ -1,12 +1,17 @@
 import pytest
 from app import create_app
+from config import Config
 from database.db import db
+
+
+class IsolatedTeamTestConfig(Config):
+    TESTING = True
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
+
 
 @pytest.fixture
 def client():
-    app = create_app()
-    app.config['TESTING'] = True
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///:memory:'
+    app = create_app(IsolatedTeamTestConfig)
 
     with app.app_context():
         db.create_all()
@@ -15,59 +20,65 @@ def client():
         yield client
 
 def test_about_page_team_members_presence(client):
-    """Verify that all 5 team members, IDs, roles, and descriptions exist on the About page."""
+    """Verify that all 3 departments, 5 team members, and student IDs exist on the About page."""
     response = client.get('/about')
     assert response.status_code == 200
     html = response.get_data(as_text=True)
 
-    # 1. Sheikh Salman
+    # Department headings
+    assert "Frontend Development" in html
+    assert "Backend Development" in html
+    assert "Security &amp; Documentation" in html or "Security & Documentation" in html
+
+    # 1. Frontend Development
     assert "Sheikh Salman" in html
     assert "246490316195" in html
-    assert "Founder" in html
-    assert "Project conceptualization and development leadership." in html
+    assert "Vasaya MahammadTaki" in html
+    assert "246490316231" in html
 
-    # 2. Sondha Jaydev
+    # 2. Backend Development
     assert "Sondha Jaydev" in html
     assert "246490316209" in html
-    assert "Infrastructure Developer" in html
-    assert "Database design, queries, data models" in html
-
-    # 3. Vasaya Mahammadtaki
-    assert "Vasaya Mahammadtaki" in html
-    assert "246490316231" in html
-    assert "Project" in html and "Developer" in html
-    assert "Frontend layout, user experience, and interactive workspace" in html
-
-    # 4. Dave Neel
     assert "Dave Neel" in html
     assert "246490316051" in html
-    assert "Backend/API" in html
-    assert "Server-side logic, REST APIs, authentication" in html
 
-    # 5. Trivedi Darsh
+    # 3. Security & Documentation
     assert "Trivedi Darsh" in html
     assert "246490316214" in html
-    assert "QA" in html and "Testing" in html
-    assert "Quality assurance, bug verification, and cross-browser" in html
+
+    # Old individual roles removed
+    for removed_role in (
+        "Founder",
+        "Backend Infrastructure Developer",
+        "Project Developer",
+        "Backend/API",
+        "QA &amp; Testing",
+    ):
+        assert removed_role not in html
 
 def test_about_page_team_cards_layout_classes(client):
-    """Verify that team card HTML elements use avatar-content and avatar-role-badge classes."""
-    response = client.get('/about')
-    assert response.status_code == 200
-    html = response.get_data(as_text=True)
+    """Verify department team cards render cleanly without circular avatar elements or initials."""
+    for path in ('/about', '/settings'):
+        response = client.get(path)
+        assert response.status_code == 200
+        html = response.get_data(as_text=True)
 
-    assert "avatar-card" in html
-    assert "avatar-circle" in html
-    assert "avatar-content" in html
-    assert "avatar-role-badge" in html
+        assert "avatar-circle" not in html
+        assert "avatar-circle-sm" not in html
+        for initials in (">SS<", ">SJ<", ">VM<", ">DN<", ">TD<"):
+            assert initials not in html
+
+    about_html = client.get('/about').get_data(as_text=True)
+    assert "team-dept-card" in about_html
+    assert "team-dept-title" in about_html
+    assert "team-member-list" in about_html
+    assert "team-member-item" in about_html
 
 def test_style_css_avatar_card_overflow_rules():
-    """Verify that style.css contains robust text wrapping and min-width rules for team cards."""
+    """Verify that style.css contains robust text wrapping and min-width rules for department cards."""
     with open("static/css/style.css", "r", encoding="utf-8") as f:
         css_content = f.read()
 
-    assert ".avatar-content" in css_content
+    assert ".team-dept-card" in css_content
     assert "min-width: 0;" in css_content
-    assert ".avatar-role-badge" in css_content or ".avatar-card .badge" in css_content
-    assert "white-space: normal" in css_content
     assert "overflow-wrap:" in css_content

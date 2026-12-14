@@ -243,7 +243,7 @@ def generate_solution_docx(data):
             set_cell_margins(cell_step, top=140, bottom=140, left=180, right=180)
 
             p_stitle = cell_step.paragraphs[0]
-            r_sbadge = p_stitle.add_run(f"Step {step_num} — ")
+            r_sbadge = p_stitle.add_run(f"Step {step_num}: ")
             r_sbadge.font.size = Pt(11)
             r_sbadge.font.bold = True
             r_sbadge.font.color.rgb = RGBColor(0x25, 0x63, 0xEB)

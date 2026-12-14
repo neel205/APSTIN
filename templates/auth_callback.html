@@ -1,22 +1,24 @@
 {% extends "base.html" %}
 
-{% block title %}Authenticating — APSTIN{% endblock %}
+{% block title %}Authenticating - APSTIN{% endblock %}
 
 {% block content %}
 <div class="container py-5 text-center">
     <div class="glass-card-solid p-5 rounded-4 shadow-lg mx-auto slide-up" style="max-width: 500px;">
-        <div class="spinner-border text-primary mb-4" role="status" style="width: 3rem; height: 3rem;"></div>
-        <h4 class="fw-bold text-primary mb-2">Authenticating your APSTIN session...</h4>
-        <p class="text-muted small">Please wait while we complete verification and set up your workspace.</p>
+        <div id="authCallbackSpinner" class="spinner-border text-primary mb-4" role="status" style="width: 3rem; height: 3rem;"></div>
+        <h4 id="authCallbackTitle" class="fw-bold text-primary mb-2">Authenticating your APSTIN session...</h4>
+        <p id="authCallbackMessage" class="text-muted small">Please wait while we complete verification and set up your workspace.</p>
+        <div id="authCallbackError" class="alert alert-danger small mt-3" style="display: none;"></div>
     </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        handleAuthCallback();
+        if (typeof handleAuthCallback === 'function') {
+            handleAuthCallback();
+        }
     });
 </script>
 {% endblock %}

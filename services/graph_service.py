@@ -83,7 +83,7 @@ def generate_graph(query: str):
         if not exprs:
             return None
             
-        colors = ['#2563EB', '#DC2626', '#16A34A', '#D97706', '#9333EA']
+        colors = ['#6B8F71', '#1D1E18', '#3F5D45', '#AAD2BA', '#7D5A2B']
         fig = go.Figure()
         
         common_var = None

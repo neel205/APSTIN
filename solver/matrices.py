@@ -55,8 +55,8 @@ def solve_matrices(query: str) -> dict:
             if isinstance(mat, sp.MatrixBase):
                 trans_mat = mat.T
                 steps = [
-                    {'step_number': 1, 'title': 'Step 1 — Matrix Transpose Definition', 'expression': f'{format_matrix_latex(mat)}^T', 'explanation': 'Swap rows and columns so entry (i, j) becomes entry (j, i).'},
-                    {'step_number': 2, 'title': 'Step 2 — Final Transposed Matrix', 'expression': f'{format_matrix_latex(mat)}^T = {format_matrix_latex(trans_mat)}', 'explanation': 'Result of swapping rows and columns.'}
+                    {'step_number': 1, 'title': 'Step 1: Matrix Transpose Definition', 'expression': f'{format_matrix_latex(mat)}^T', 'explanation': 'Swap rows and columns so entry (i, j) becomes entry (j, i).'},
+                    {'step_number': 2, 'title': 'Step 2: Final Transposed Matrix', 'expression': f'{format_matrix_latex(mat)}^T = {format_matrix_latex(trans_mat)}', 'explanation': 'Result of swapping rows and columns.'}
                 ]
                 return {'answer': format_matrix_latex(trans_mat), 'steps': steps}
         except Exception:
@@ -75,13 +75,13 @@ def solve_matrices(query: str) -> dict:
                     a, b, c, d = mat[0, 0], mat[0, 1], mat[1, 0], mat[1, 1]
                     aligned_entries = f'\\begin{{aligned}} a &= {to_latex(a)}, \\quad b = {to_latex(b)} ' + r' \\' + f'\n c &= {to_latex(c)}, \\quad d = {to_latex(d)} \\end{{aligned}}'
                     steps = [
-                        {'step_number': 1, 'title': 'Step 1 — 2x2 Determinant Formula', 'expression': f'\\det{format_matrix_latex(mat)} = ad - bc', 'explanation': 'Multiply diagonal elements and subtract off-diagonal product.'},
-                        {'step_number': 2, 'title': 'Step 2 — Identify Matrix Elements', 'expression': aligned_entries, 'explanation': 'Extract individual entries.'},
-                        {'step_number': 3, 'title': 'Step 3 — Evaluate Formula', 'expression': f'({to_latex(a)} \\times {to_latex(d)}) - ({to_latex(b)} \\times {to_latex(c)}) = {to_latex(a*d)} - {to_latex(b*c)} = {to_latex(det_val)}', 'explanation': 'Compute the determinant value.'},
-                        {'step_number': 4, 'title': 'Step 4 — Final Result', 'expression': f'\\det{format_matrix_latex(mat)} = {to_latex(det_val)}', 'explanation': 'Calculated determinant.'}
+                        {'step_number': 1, 'title': 'Step 1: 2x2 Determinant Formula', 'expression': f'\\det{format_matrix_latex(mat)} = ad - bc', 'explanation': 'Multiply diagonal elements and subtract off-diagonal product.'},
+                        {'step_number': 2, 'title': 'Step 2: Identify Matrix Elements', 'expression': aligned_entries, 'explanation': 'Extract individual entries.'},
+                        {'step_number': 3, 'title': 'Step 3: Evaluate Formula', 'expression': f'({to_latex(a)} \\times {to_latex(d)}) - ({to_latex(b)} \\times {to_latex(c)}) = {to_latex(a*d)} - {to_latex(b*c)} = {to_latex(det_val)}', 'explanation': 'Compute the determinant value.'},
+                        {'step_number': 4, 'title': 'Step 4: Final Result', 'expression': f'\\det{format_matrix_latex(mat)} = {to_latex(det_val)}', 'explanation': 'Calculated determinant.'}
                     ]
                 else:
-                    steps = [{'step_number': 1, 'title': 'Step 1 — Determinant Evaluation', 'expression': f'\\det{format_matrix_latex(mat)} = {to_latex(det_val)}', 'explanation': f'Calculate determinant of {rows}x{cols} matrix.'}]
+                    steps = [{'step_number': 1, 'title': 'Step 1: Determinant Evaluation', 'expression': f'\\det{format_matrix_latex(mat)} = {to_latex(det_val)}', 'explanation': f'Calculate determinant of {rows}x{cols} matrix.'}]
                 return {'answer': to_latex(det_val), 'steps': steps}
         except Exception:
             pass
@@ -98,9 +98,9 @@ def solve_matrices(query: str) -> dict:
                     raise ApstinError('Matrix is singular (determinant = 0) and does not have an inverse.')
                 inv_mat = mat.inv()
                 steps = [
-                    {'step_number': 1, 'title': 'Step 1 — Matrix Inverse Formula', 'expression': f'{format_matrix_latex(mat)}^{{-1}} = \\frac{{1}}{{\\det(A)}} \\text{{adj}}(A)', 'explanation': 'Formula for matrix inverse.'},
-                    {'step_number': 2, 'title': 'Step 2 — Determinant Check', 'expression': f'\\det(A) = {to_latex(det_val)} \\quad (\\neq 0 \\implies \\text{{Invertible}})', 'explanation': 'Check matrix invertibility.'},
-                    {'step_number': 3, 'title': 'Step 3 — Final Inverse Matrix', 'expression': f'{format_matrix_latex(mat)}^{{-1}} = {format_matrix_latex(inv_mat)}', 'explanation': 'Evaluated inverse matrix.'}
+                    {'step_number': 1, 'title': 'Step 1: Matrix Inverse Formula', 'expression': f'{format_matrix_latex(mat)}^{{-1}} = \\frac{{1}}{{\\det(A)}} \\text{{adj}}(A)', 'explanation': 'Formula for matrix inverse.'},
+                    {'step_number': 2, 'title': 'Step 2: Determinant Check', 'expression': f'\\det(A) = {to_latex(det_val)} \\quad (\\neq 0 \\implies \\text{{Invertible}})', 'explanation': 'Check matrix invertibility.'},
+                    {'step_number': 3, 'title': 'Step 3: Final Inverse Matrix', 'expression': f'{format_matrix_latex(mat)}^{{-1}} = {format_matrix_latex(inv_mat)}', 'explanation': 'Evaluated inverse matrix.'}
                 ]
                 return {'answer': format_matrix_latex(inv_mat), 'steps': steps}
         except Exception:
@@ -133,10 +133,10 @@ def solve_matrices(query: str) -> dict:
             if isinstance(expr, sp.MatrixBase):
                 return {
                     'answer': format_matrix_latex(expr),
-                    'steps': [{'step_number': 1, 'title': 'Step 1 — Matrix Representation', 'expression': format_matrix_latex(expr), 'explanation': f'{expr.shape[0]}x{expr.shape[1]} matrix.'}]
+                    'steps': [{'step_number': 1, 'title': 'Step 1: Matrix Representation', 'expression': format_matrix_latex(expr), 'explanation': f'{expr.shape[0]}x{expr.shape[1]} matrix.'}]
                 }
             else:
-                return {'answer': to_latex(expr), 'steps': [{'step_number': 1, 'title': 'Step 1 — Evaluation', 'expression': to_latex(expr), 'explanation': 'Evaluated expression.'}]}
+                return {'answer': to_latex(expr), 'steps': [{'step_number': 1, 'title': 'Step 1: Evaluation', 'expression': to_latex(expr), 'explanation': 'Evaluated expression.'}]}
         except Exception:
             raise ApstinError('Could not evaluate matrix expression. Please check matrix syntax, e.g. Matrix([[1,2],[3,4]]).')
 
@@ -144,7 +144,7 @@ def solve_matrices(query: str) -> dict:
         single_mat = mats[sym_query.strip()]
         return {
             'answer': format_matrix_latex(single_mat),
-            'steps': [{'step_number': 1, 'title': 'Step 1 — Matrix Representation', 'expression': format_matrix_latex(single_mat), 'explanation': f'{single_mat.shape[0]}x{single_mat.shape[1]} matrix.'}]
+            'steps': [{'step_number': 1, 'title': 'Step 1: Matrix Representation', 'expression': format_matrix_latex(single_mat), 'explanation': f'{single_mat.shape[0]}x{single_mat.shape[1]} matrix.'}]
         }
 
     # 3. AST Parser & Sequential Evaluation according to mathematical precedence
@@ -172,7 +172,7 @@ def solve_matrices(query: str) -> dict:
                     res = -val
                     steps.append({
                         'step_number': r_counter,
-                        'title': f'Step {r_counter} — Negate Matrix',
+                        'title': f'Step {r_counter}: Negate Matrix',
                         'expression': f'-{format_matrix_latex(val)} = {format_matrix_latex(res)}',
                         'explanation': 'Negate all elements of the matrix.'
                     })
@@ -192,7 +192,7 @@ def solve_matrices(query: str) -> dict:
                     res = val_arg.T
                     steps.append({
                         'step_number': r_counter,
-                        'title': f'Step {r_counter} — Matrix Transpose ({r_name})',
+                        'title': f'Step {r_counter}: Matrix Transpose ({r_name})',
                         'expression': f'{format_matrix_latex(val_arg)}^T = {format_matrix_latex(res)}',
                         'explanation': 'Swap rows and columns.'
                     })
@@ -204,7 +204,7 @@ def solve_matrices(query: str) -> dict:
                     res = val_arg.inv()
                     steps.append({
                         'step_number': r_counter,
-                        'title': f'Step {r_counter} — Matrix Inverse ({r_name})',
+                        'title': f'Step {r_counter}: Matrix Inverse ({r_name})',
                         'expression': f'{format_matrix_latex(val_arg)}^{{-1}} = {format_matrix_latex(res)}',
                         'explanation': 'Calculate matrix inverse.'
                     })
@@ -214,7 +214,7 @@ def solve_matrices(query: str) -> dict:
                     res = val_arg.det()
                     steps.append({
                         'step_number': r_counter,
-                        'title': f'Step {r_counter} — Matrix Determinant ({r_name})',
+                        'title': f'Step {r_counter}: Matrix Determinant ({r_name})',
                         'expression': f'\\det{format_matrix_latex(val_arg)} = {to_latex(res)}',
                         'explanation': 'Calculate matrix determinant value.'
                     })
@@ -241,7 +241,7 @@ def solve_matrices(query: str) -> dict:
                 res = scalar * mat if isinstance(val_L, (int, float, sp.Expr)) else mat * scalar
                 steps.append({
                     'step_number': r_counter,
-                    'title': f'Step {r_counter} — Scalar Multiplication ({r_name})',
+                    'title': f'Step {r_counter}: Scalar Multiplication ({r_name})',
                     'expression': f'{to_latex(scalar)} \\times {format_matrix_latex(mat)} = {format_matrix_latex(res)}',
                     'explanation': f'Multiply each entry of the matrix by scalar {scalar}.'
                 })
@@ -277,25 +277,25 @@ def solve_matrices(query: str) -> dict:
                         steps.extend([
                             {
                                 'step_number': 1,
-                                'title': 'Step 1 — Matrix Addition Definition',
+                                'title': 'Step 1: Matrix Addition Definition',
                                 'expression': f'{format_matrix_latex(val_L)} + {format_matrix_latex(val_R)}',
                                 'explanation': 'Add corresponding elements of the matrices.'
                             },
                             {
                                 'step_number': 2,
-                                'title': 'Step 2 — Set up element-by-element addition',
+                                'title': 'Step 2: Set up element-by-element addition',
                                 'expression': elem_matrix_latex,
                                 'explanation': 'Add elements in identical row and column positions.'
                             },
                             {
                                 'step_number': 3,
-                                'title': 'Step 3 — Evaluate each position',
+                                'title': 'Step 3: Evaluate each position',
                                 'expression': aligned_calc,
                                 'explanation': 'Compute individual entry values.'
                             },
                             {
                                 'step_number': 4,
-                                'title': 'Step 4 — Final Result Matrix',
+                                'title': 'Step 4: Final Result Matrix',
                                 'expression': f'{format_matrix_latex(val_L)} + {format_matrix_latex(val_R)} = {format_matrix_latex(res)}',
                                 'explanation': 'Evaluated sum matrix.'
                             }
@@ -303,7 +303,7 @@ def solve_matrices(query: str) -> dict:
                     else:
                         steps.append({
                             'step_number': r_counter,
-                            'title': f'Step {r_counter} — {step_title_prefix}: Addition ({r_name})',
+                            'title': f'Step {r_counter}: {step_title_prefix} Addition ({r_name})',
                             'expression': f'{format_matrix_latex(val_L)} + {format_matrix_latex(val_R)} = {elem_matrix_latex} = {format_matrix_latex(res)}',
                             'explanation': f'Position-by-position arithmetic:\n\n{aligned_calc}'
                         })
@@ -333,25 +333,25 @@ def solve_matrices(query: str) -> dict:
                         steps.extend([
                             {
                                 'step_number': 1,
-                                'title': 'Step 1 — Matrix Subtraction Definition',
+                                'title': 'Step 1: Matrix Subtraction Definition',
                                 'expression': f'{format_matrix_latex(val_L)} - {format_matrix_latex(val_R)}',
                                 'explanation': 'Subtract corresponding elements of the matrices.'
                             },
                             {
                                 'step_number': 2,
-                                'title': 'Step 2 — Set up element-by-element subtraction',
+                                'title': 'Step 2: Set up element-by-element subtraction',
                                 'expression': elem_matrix_latex,
                                 'explanation': 'Subtract elements in identical row and column positions.'
                             },
                             {
                                 'step_number': 3,
-                                'title': 'Step 3 — Evaluate each position',
+                                'title': 'Step 3: Evaluate each position',
                                 'expression': aligned_calc,
                                 'explanation': 'Compute individual entry values.'
                             },
                             {
                                 'step_number': 4,
-                                'title': 'Step 4 — Final Result Matrix',
+                                'title': 'Step 4: Final Result Matrix',
                                 'expression': f'{format_matrix_latex(val_L)} - {format_matrix_latex(val_R)} = {format_matrix_latex(res)}',
                                 'explanation': 'Evaluated difference matrix.'
                             }
@@ -359,7 +359,7 @@ def solve_matrices(query: str) -> dict:
                     else:
                         steps.append({
                             'step_number': r_counter,
-                            'title': f'Step {r_counter} — {step_title_prefix}: Subtraction ({r_name})',
+                            'title': f'Step {r_counter}: {step_title_prefix} Subtraction ({r_name})',
                             'expression': f'{format_matrix_latex(val_L)} - {format_matrix_latex(val_R)} = {elem_matrix_latex} = {format_matrix_latex(res)}',
                             'explanation': f'Position-by-position arithmetic:\n\n{aligned_calc}'
                         })
@@ -391,31 +391,31 @@ def solve_matrices(query: str) -> dict:
                         steps.extend([
                             {
                                 'step_number': 1,
-                                'title': 'Step 1 — Matrix Multiplication Concept',
+                                'title': 'Step 1: Matrix Multiplication Concept',
                                 'expression': f'{format_matrix_latex(val_L)} \\times {format_matrix_latex(val_R)}',
                                 'explanation': 'Multiply each row of the left matrix by each column of the right matrix.'
                             },
                             {
                                 'step_number': 2,
-                                'title': 'Step 2 — Dimension Check',
+                                'title': 'Step 2: Dimension Check',
                                 'expression': f'({r1} \\times {c1}) \\cdot ({r2} \\times {c2}) \\implies ({r1} \\times {c2}) \\quad \\checkmark',
                                 'explanation': 'Inner dimensions match, multiplication is valid.'
                             },
                             {
                                 'step_number': 3,
-                                'title': 'Step 3 — Intermediate Form',
+                                'title': 'Step 3: Intermediate Form',
                                 'expression': elem_matrix_latex,
                                 'explanation': 'Substitute row-by-column dot product expressions into matrix positions.'
                             },
                             {
                                 'step_number': 4,
-                                'title': 'Step 4 — Calculate Entry Dot Products',
+                                'title': 'Step 4: Calculate Entry Dot Products',
                                 'expression': aligned_calc,
                                 'explanation': 'Compute the sum of products for each position.'
                             },
                             {
                                 'step_number': 5,
-                                'title': 'Step 5 — Final Result Matrix',
+                                'title': 'Step 5: Final Result Matrix',
                                 'expression': f'{format_matrix_latex(val_L)} \\times {format_matrix_latex(val_R)} = {format_matrix_latex(res)}',
                                 'explanation': 'Evaluated product matrix.'
                             }
@@ -423,7 +423,7 @@ def solve_matrices(query: str) -> dict:
                     else:
                         steps.append({
                             'step_number': r_counter,
-                            'title': f'Step {r_counter} — {step_title_prefix}: Multiplication ({r_name})',
+                            'title': f'Step {r_counter}: {step_title_prefix} Multiplication ({r_name})',
                             'expression': f'{format_matrix_latex(val_L)} \\times {format_matrix_latex(val_R)} = {elem_matrix_latex} = {format_matrix_latex(res)}',
                             'explanation': f'Row-by-column dot products:\n\n{aligned_calc}'
                         })

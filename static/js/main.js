@@ -70,7 +70,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if(!input) return;
     
     const suggBox = document.createElement('div');
-    suggBox.className = 'list-group position-absolute w-100 shadow-lg border-0';
+    suggBox.className = 'list-group position-absolute w-100 apstin-suggestions-box';
     suggBox.style.display = 'none';
     suggBox.style.zIndex = '1000';
     suggBox.style.top = '100%';
@@ -88,8 +88,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if(matches.length > 0) {
             matches.forEach(match => {
                 const a = document.createElement('button');
-                a.className = 'list-group-item list-group-item-action bg-secondary bg-opacity-10 text-primary font-monospace py-2 border-0 border-bottom';
-                a.innerHTML = `<strong>${match.cmd}</strong> <span class="text-muted small ms-2">${match.desc}</span>`;
+                a.className = 'list-group-item list-group-item-action apstin-suggestion-item font-monospace py-2 border-0 border-bottom';
+                a.innerHTML = `<strong class="text-accent">${match.cmd}</strong> <span class="text-muted small ms-2">${match.desc}</span>`;
                 a.type = 'button';
                 a.onclick = () => {
                     input.value = match.cmd;
@@ -248,9 +248,9 @@ window.showNotification = function(message, type = 'info', duration = null) {
     toast.innerHTML = `
         <div class="d-flex align-items-center gap-3 overflow-hidden flex-grow-1 me-2">
             <i class="bi ${iconClass} fs-5 flex-shrink-0"></i>
-            <span class="small fw-semibold leading-snug text-break" style="color: rgba(255, 255, 255, 0.95);">${message}</span>
+            <span class="small fw-semibold leading-snug text-break apstin-toast-text">${message}</span>
         </div>
-        <button type="button" class="btn-close btn-close-white opacity-75 hover-opacity-100 flex-shrink-0 ms-auto" aria-label="Close"></button>
+        <button type="button" class="btn-close opacity-75 hover-opacity-100 flex-shrink-0 ms-auto" aria-label="Close"></button>
     `;
 
     container.appendChild(toast);

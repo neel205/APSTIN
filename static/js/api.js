@@ -162,24 +162,55 @@ function renderSolution(data) {
         try {
             const figure = JSON.parse(data.graph_data);
             
-            // Adjust plot template based on current theme
+            // Adjust plot template & trace palette based on centralized CSS design tokens
             const currentTheme = document.documentElement.getAttribute('data-theme');
-            if (currentTheme === 'dark') {
-                figure.layout.paper_bgcolor = '#0d1117';
-                figure.layout.plot_bgcolor = '#0d1117';
-                figure.layout.font = { color: '#8b949e' };
-                if (figure.layout.xaxis) {
-                    figure.layout.xaxis.gridcolor = '#21262d';
-                    figure.layout.xaxis.zerolinecolor = '#30363d';
-                }
-                if (figure.layout.yaxis) {
-                    figure.layout.yaxis.gridcolor = '#21262d';
-                    figure.layout.yaxis.zerolinecolor = '#30363d';
-                }
-            } else {
-                figure.layout.paper_bgcolor = '#f8fafc';
-                figure.layout.plot_bgcolor = '#f8fafc';
+            const styles = getComputedStyle(document.documentElement);
+            const paperBg = styles.getPropertyValue('--bg-primary').trim() || (currentTheme === 'dark' ? '#0D1520' : '#F6F8F5');
+            const plotBg = styles.getPropertyValue('--bg-secondary').trim() || (currentTheme === 'dark' ? '#142030' : '#EDF3EE');
+            const cardBg = styles.getPropertyValue('--bg-card').trim() || (currentTheme === 'dark' ? '#19283B' : '#FFFFFF');
+            const textPrimary = styles.getPropertyValue('--text-primary').trim() || (currentTheme === 'dark' ? '#F1F5FA' : '#1D1E18');
+            const textSecondary = styles.getPropertyValue('--text-secondary').trim() || (currentTheme === 'dark' ? '#B9C7DC' : '#4B5246');
+            const borderColor = styles.getPropertyValue('--border').trim() || (currentTheme === 'dark' ? '#2C435E' : '#C7D8CD');
+            const accentColor = styles.getPropertyValue('--accent').trim() || (currentTheme === 'dark' ? '#7389AE' : '#6B8F71');
+
+            const tracePalette = currentTheme === 'dark'
+                ? ['#7389AE', '#A7BEE2', '#6CC08E', '#E3C083', '#416788']
+                : ['#1D1E18', '#3F5D45', '#6B8F71', '#2F5D50', '#7D5A2B'];
+
+            if (Array.isArray(figure.data)) {
+                figure.data.forEach((trace, idx) => {
+                    if (trace && trace.line) {
+                        trace.line.color = tracePalette[idx % tracePalette.length];
+                    }
+                });
             }
+
+            figure.layout.paper_bgcolor = paperBg;
+            figure.layout.plot_bgcolor = plotBg;
+            figure.layout.font = { color: textPrimary, family: 'Inter, sans-serif' };
+            figure.layout.title = figure.layout.title || {};
+            if (typeof figure.layout.title === 'string') {
+                figure.layout.title = { text: figure.layout.title, font: { color: textPrimary, family: 'Playfair Display, Georgia, serif' } };
+            } else {
+                figure.layout.title.font = { color: textPrimary, family: 'Playfair Display, Georgia, serif' };
+            }
+            figure.layout.hoverlabel = {
+                bgcolor: cardBg,
+                bordercolor: accentColor,
+                font: { color: textPrimary, family: 'Inter, sans-serif' }
+            };
+            figure.layout.xaxis = Object.assign({}, figure.layout.xaxis || {}, {
+                gridcolor: borderColor,
+                zerolinecolor: textSecondary,
+                linecolor: borderColor,
+                tickfont: { color: textSecondary }
+            });
+            figure.layout.yaxis = Object.assign({}, figure.layout.yaxis || {}, {
+                gridcolor: borderColor,
+                zerolinecolor: textSecondary,
+                linecolor: borderColor,
+                tickfont: { color: textSecondary }
+            });
             
             // Remove any background images, logos, or watermarks from graph layout
             figure.layout.images = [];

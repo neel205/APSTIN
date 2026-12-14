@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}User Profile — APSTIN{% endblock %}
+{% block title %}User Profile - APSTIN{% endblock %}
 
 {% block content %}
 <div class="container py-5">
@@ -22,13 +22,9 @@
                     <div class="text-center text-sm-start flex-grow-1">
                         <h3 class="fw-bold mb-1 text-primary">{{ current_user.full_name or 'APSTIN User' }}</h3>
                         <p class="text-muted small mb-2 font-monospace">{{ current_user.email }}</p>
-                        <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-sm-start">
-                            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary px-3 py-1 rounded-pill">
-                                <i class="bi bi-shield-lock me-1"></i> Provider: {{ (current_user.auth_provider or 'Email') | capitalize }}
-                            </span>
-                            <span class="badge bg-secondary bg-opacity-25 text-muted border px-3 py-1 rounded-pill" id="memberSinceBadge">
-                                <i class="bi bi-calendar3 me-1"></i> Member Since: <span id="memberSinceDate">{{ current_user.created_at | format_member_since }}</span>
-                            </span>
+                        <div class="small text-muted d-flex flex-wrap gap-3 justify-content-center justify-content-sm-start">
+                            <span>Provider: {{ (current_user.auth_provider or 'Email') | capitalize }}</span>
+                            <span id="memberSinceBadge">Member Since: <span id="memberSinceDate">{{ current_user.created_at | format_member_since }}</span></span>
                         </div>
                     </div>
                 </div>
@@ -97,7 +93,7 @@
         <div class="modal-content glass-card-solid border-0 rounded-4 shadow-lg p-4">
             <div class="modal-header border-bottom border-secondary border-opacity-25 pb-3">
                 <h5 class="modal-title fw-bold text-primary"><i class="bi bi-person-gear me-2"></i>Edit Profile</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form id="edit-profile-form" onsubmit="handleEditProfileSubmit(event)">
                 <div class="modal-body py-4">
@@ -133,7 +129,7 @@
         <div class="modal-content glass-card-solid border-0 rounded-4 shadow-lg p-4">
             <div class="modal-header border-bottom border-secondary border-opacity-25 pb-3">
                 <h5 class="modal-title fw-bold text-primary"><i class="bi bi-key-fill me-2"></i>Change Password</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form id="change-password-form" onsubmit="handleChangePasswordSubmit(event)">
                 <div class="modal-body py-4">
